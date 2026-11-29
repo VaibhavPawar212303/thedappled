@@ -8,11 +8,11 @@ import { TrackHero } from "../_components/track-hero";
 export const metadata: Metadata = {
   title: "Mobile testing track – Appium",
   description:
-    "The mobile testing track: test Android apps with Appium. Step 1, Appium basics, is live: capabilities, sessions, locators and a first Mocha test. Next: Inspector, gestures, waits, screen objects and CI.",
+    "The mobile testing track: test Android apps with Appium. Live: Appium basics (capabilities, sessions, locators, a first Mocha test) and setting up Appium for your own app. Next: Inspector, gestures, waits, screen objects and CI.",
   alternates: { canonical: "/testing/mobile" },
 };
 
-// Design: Penpot "26 - Testing Learning Path", page "Mobile 1 – Appium basics", board "Mobile track — with Appium step 1 (new)".
+// Design: Penpot "26 - Testing Learning Path", page "Mobile 2 – App setup", board "Mobile track — with Appium step 2 (new)".
 export default function MobileTrackPage() {
   const first = APPIUM_STEPS[0];
   return (
@@ -21,7 +21,7 @@ export default function MobileTrackPage() {
         crumbs={[{ label: "Testing", href: "/testing" }, { label: "Mobile testing" }]}
         label="Track · New · 1 tool"
         title="Mobile testing"
-        blurb="Test Android and iOS apps the way mobile teams do. Start with Appium: step 1 is live, the next steps are on the way."
+        blurb="Test Android and iOS apps the way mobile teams do. Start with Appium: steps 1 and 2 are live, the next steps are on the way."
         tone="green"
       />
       <section className="mx-auto max-w-6xl px-4 py-12 md:px-8">
@@ -33,7 +33,7 @@ export default function MobileTrackPage() {
             Icon={Smartphone}
             title="Appium"
             meta={`Android · ${APPIUM_LIVE} of ${APPIUM_STEPS.length} steps live`}
-            pills={[{ label: `Step ${APPIUM_LIVE} live` }]}
+            pills={[{ label: `${APPIUM_LIVE} steps live` }]}
             blurb="One WebDriver-based API for native, hybrid and mobile web apps on Android and iOS."
             chips={["Emulators", "Capabilities", "Locators", "Mocha"]}
             cta={`Start step 1: ${first.title}`}

@@ -426,14 +426,24 @@ export default function AppiumBasicsPage() {
 
           <section>
             <h2 id="quiz" className="scroll-mt-24 text-3xl font-extrabold tracking-tight">Check your understanding</h2>
-            <AppiumQuiz questions={APPIUM_BASICS_QUIZ} next={{ label: "Back to Mobile testing", href: "/testing/mobile" }} />
+            <AppiumQuiz
+              questions={APPIUM_BASICS_QUIZ}
+              next={next?.href ? { label: `Next: ${next.title}`, href: next.href } : { label: "Back to Mobile testing", href: "/testing/mobile" }}
+            />
           </section>
 
           <nav aria-label="Step navigation" className="grid items-center gap-6 border-t pt-8 sm:grid-cols-2">
             <Link href="/testing/mobile" className="font-bold text-emerald-700 hover:underline dark:text-emerald-400">
               ← Back to Mobile testing
             </Link>
-            {next && (
+            {next?.href ? (
+              <Link href={next.href} className="group sm:text-right">
+                <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Next</p>
+                <p className="text-lg font-bold text-emerald-700 group-hover:underline dark:text-emerald-400">
+                  {next.n}. {next.title} →
+                </p>
+              </Link>
+            ) : next && (
               <div className="sm:text-right">
                 <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Next · Coming soon</p>
                 <p className="text-lg font-bold text-slate-400">

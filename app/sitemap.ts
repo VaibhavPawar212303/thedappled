@@ -66,6 +66,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/testing/automation/cypress`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_URL}/testing/mobile`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/testing/mobile/appium-basics`, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${SITE_URL}/testing/mobile/app-setup`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/testing/annotations`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/testing/annotations-advanced`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/testing/fixtures-advanced`, changeFrequency: "monthly", priority: 0.7 },

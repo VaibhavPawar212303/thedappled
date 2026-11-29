@@ -128,7 +128,7 @@ export default async function TestingPage() {
             tone="green"
             Icon={Smartphone}
             title="Mobile testing"
-            meta={`1 tool · ${APPIUM_LIVE} lesson live`}
+            meta={`1 tool · ${APPIUM_LIVE} ${APPIUM_LIVE === 1 ? "lesson" : "lessons"} live`}
             pills={[{ label: "New" }]}
             blurb="Test Android and iOS apps: install the app on an emulator, find elements, tap, swipe and type, and run it in CI."
             chips={["Appium"]}
