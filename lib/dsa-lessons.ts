@@ -27,7 +27,7 @@ export const FOUNDATIONS_STEPS: DsaStep[] = [
   { n: 2, id: "dsa-techniques", title: "DSA techniques", blurb: "20 techniques with real-world pictures, and how to spot them in a question.", href: "/dsa/foundations/techniques", isNew: true },
   { n: 3, id: "dsa-coding-basics", title: "Coding basics in C", blurb: "Your first program, variables, if / else, loops, arrays and functions.", href: "/dsa/foundations/coding-basics", isNew: true },
   { n: 4, id: "dsa-tracing", title: "Tracing code", blurb: "Follow a loop line by line, solve three first problems, spot common bugs.", href: "/dsa/foundations/tracing", isNew: true },
-  { n: 5, id: "dsa-neighbours-swaps", title: "Neighbours & swaps", blurb: "Compare each item with its neighbour, swap safely, reverse with two pointers.", href: "/dsa/foundations/neighbours-and-swaps", isNew: true },
+  { n: 5, id: "dsa-neighbours-swaps", title: "Neighbours & swaps", blurb: "Even or odd, compare each item with its neighbour, swap safely, reverse with two pointers.", href: "/dsa/foundations/neighbours-and-swaps", isNew: true },
   { n: 6, id: "dsa-concatenation", title: "Concatenation of Array", blurb: "Your first new array: copy nums twice into ans, writing at i and i + n.", href: "/dsa/foundations/concatenation-of-array", isNew: true },
   { n: 7, id: "dsa-shuffle", title: "Shuffle the Array", blurb: "Weave two halves into one, like a zipper: write at 2i and 2i + 1.", href: "/dsa/foundations/shuffle-the-array", isNew: true },
   { n: 8, id: "dsa-max-ones", title: "Max Consecutive Ones", blurb: "Count a streak, reset it on a 0, and keep the best: two numbers, one walk.", href: "/dsa/foundations/max-consecutive-ones", isNew: true },
@@ -50,7 +50,7 @@ export const DSA_BRIDGES: Record<string, DsaBridge> = {
   "dsa-techniques": { recap: "An algorithm is a list of steps, and we count steps to compare them.", now: ["20 reusable techniques", "A real-world picture for each", "Clues that point to each one"] },
   "dsa-coding-basics": { recap: "Techniques like traversal and two pointers, described in plain English.", now: ["Just enough C to write them", "Variables, if / else, loops", "Arrays and functions"] },
   "dsa-tracing": { recap: "Variables, if / else, loops, arrays and functions in C.", now: ["Trace a loop by hand", "Solve 3 first problems", "Spot 3 common bugs"] },
-  "dsa-neighbours-swaps": { recap: "Trace a loop by hand, row by row, and three first problems in C.", now: ["Compare each item with its neighbour", "Swap two boxes safely with tmp", "Two pointers: reverse in place"] },
+  "dsa-neighbours-swaps": { recap: "Trace a loop by hand, row by row, and three first problems in C.", now: ["Warm-up: even or odd with % 2 and & 1", "Compare each item with its neighbour", "Swap safely, reverse with two pointers"] },
   "dsa-concatenation": { recap: "Compare neighbours, swap with tmp, reverse in place with two pointers.", now: ["Read a problem: input, output, example", "Build a new array of size 2n", "Write at a shifted index: i + n"] },
   "dsa-shuffle": { recap: "Built a new array of 2n and wrote each item at i and at the shifted index i + n.", now: ["Spot the x1, y1, x2, y2 pattern", "Write at 2i and 2i + 1", "Fix the \"sits on the last one\" bug"] },
   "dsa-max-ones": { recap: "Wove two halves into one, writing x at 2i and y at 2i + 1.", now: ["Count a streak and reset it", "Keep a record: the best so far", "When comparing neighbours is wrong"] },
@@ -126,6 +126,12 @@ const TRACING: DsaQuestion[] = [
 ];
 
 const NEIGHBOURS_SWAPS: DsaQuestion[] = [
+  {
+    q: "In C, n = -3. Which check correctly says n is odd?",
+    options: ["n % 2 == 1", "n % 2 != 0", "n % 2 == -2", "n / 2 == 1"],
+    answer: 1,
+    why: "In C, -3 % 2 is -1, so n % 2 == 1 is false. Testing against 0 works for every whole number: not 0 means odd.",
+  },
   {
     q: "An array has 6 items. How many neighbour pairs does it have?",
     options: ["6", "5", "3", "12"],
@@ -469,6 +475,9 @@ export const DSA_QUIZZES: Record<string, DsaQuestion[]> = {
   "dsa-comparing": COMPARING,
   "dsa-growth-memory": GROWTH_MEMORY,
 };
+
+// The newest lesson: gets the "New" badge on the landing page and the /dsa page, and the hero pill on /dsa.
+export const DSA_NEWEST_ID = "dsa-max-ones";
 
 export const dsaStep = (id: string): DsaStep | undefined => FOUNDATIONS_STEPS.find((s) => s.id === id);
 
