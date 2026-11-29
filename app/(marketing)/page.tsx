@@ -1,7 +1,7 @@
 import { getLandingStats } from "@/actions/get-landing-stats";
 import type { Metadata } from "next";
 import { automationSlugsFor } from "@/lib/assignments";
-import { FOUNDATIONS_STEPS } from "@/lib/dsa-lessons";
+import { DSA_NEWEST_ID, FOUNDATIONS_STEPS } from "@/lib/dsa-lessons";
 import { CYPRESS, PLAYWRIGHT } from "@/lib/tools";
 import { MANUAL_STEPS } from "./testing/_components/roadmap-data";
 import LandingContent from "./_components/landing-content";
@@ -29,7 +29,7 @@ export default async function LandingPage() {
     playwrightStages: automationSlugsFor(PLAYWRIGHT).length,
     cypressStages: automationSlugsFor(CYPRESS).length,
     dsaLessons: FOUNDATIONS_STEPS.filter((s) => s.href).length,
-    dsaSteps: FOUNDATIONS_STEPS.filter((s) => s.href).map((s) => ({ n: s.n, title: s.title, href: s.href!, isNew: s.id === "dsa-max-ones" })),
+    dsaSteps: FOUNDATIONS_STEPS.filter((s) => s.href).map((s) => ({ n: s.n, title: s.title, href: s.href!, isNew: s.id === DSA_NEWEST_ID })),
   };
 
   return <LandingContent stats={stats} paths={paths} />;
