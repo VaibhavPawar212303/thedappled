@@ -276,7 +276,9 @@ export default function LandingContent({ stats, paths }: LandingContentProps) {
     { label: "DSA lessons", value: paths.dsaLessons, suffix: "", accent: "text-blue-600 dark:text-blue-400" },
   ].filter((item) => item.value > 0); // "0+" looks broken — only show counts with real content behind them
 
-  const testingTracks = [
+  // A track with no href is coming soon: shown as a plain row with a "Soon" pill.
+  // Design: Penpot "01 - Landing", board "Landing - v4 change (Testing path: 4 tracks, API testing soon)".
+  const testingTracks: { title: string; meta: string; text: string; href?: string; Icon: typeof Play; tone: keyof typeof TONE }[] = [
     {
       title: "Manual testing",
       meta: `${paths.manualSteps} steps · beginner`,
@@ -300,6 +302,13 @@ export default function LandingContent({ stats, paths }: LandingContentProps) {
       href: "/testing/mobile",
       Icon: Smartphone,
       tone: "emerald" as const,
+    },
+    {
+      title: "API testing",
+      meta: "REST APIs · coming soon",
+      text: "Requests, status codes, JSON bodies, headers, auth and CI.",
+      Icon: Braces,
+      tone: "amber" as const,
     },
   ];
 
@@ -581,21 +590,38 @@ export default function LandingContent({ stats, paths }: LandingContentProps) {
           <motion.ul initial="hidden" whileInView="visible" viewport={{ once: true }} variants={staggerContainer} className="m-0 list-none space-y-4 p-0">
             {testingTracks.map((tr) => (
               <motion.li key={tr.title} variants={fadeIn}>
-                <Link
-                  href={tr.href}
-                  data-testid={`landing-track-${tr.href.split("/").pop()}`}
-                  className="group flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5 transition hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
-                >
-                  <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${TONE[tr.tone].icon}`}>
-                    <tr.Icon className="h-5 w-5" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-lg font-bold text-slate-900 dark:text-slate-50">{tr.title}</span>
-                    <span className={`mt-0.5 block text-sm font-semibold ${TONE[tr.tone].link}`}>{tr.meta}</span>
-                    <span className="mt-1 block text-sm text-slate-600 dark:text-slate-400">{tr.text}</span>
-                  </span>
-                  <ArrowRight className={`mt-1 h-5 w-5 shrink-0 transition group-hover:translate-x-0.5 ${TONE[tr.tone].link}`} />
-                </Link>
+                {tr.href ? (
+                  <Link
+                    href={tr.href}
+                    data-testid={`landing-track-${tr.href.split("/").pop()}`}
+                    className="group flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5 transition hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
+                  >
+                    <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${TONE[tr.tone].icon}`}>
+                      <tr.Icon className="h-5 w-5" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-lg font-bold text-slate-900 dark:text-slate-50">{tr.title}</span>
+                      <span className={`mt-0.5 block text-sm font-semibold ${TONE[tr.tone].link}`}>{tr.meta}</span>
+                      <span className="mt-1 block text-sm text-slate-600 dark:text-slate-400">{tr.text}</span>
+                    </span>
+                    <ArrowRight className={`mt-1 h-5 w-5 shrink-0 transition group-hover:translate-x-0.5 ${TONE[tr.tone].link}`} />
+                  </Link>
+                ) : (
+                  <div
+                    data-testid={`landing-track-${tr.title.toLowerCase().replace(/ /g, "-")}`}
+                    className="flex items-start gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-5 dark:border-slate-800 dark:bg-slate-900/50"
+                  >
+                    <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${TONE[tr.tone].icon}`}>
+                      <tr.Icon className="h-5 w-5" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-lg font-bold text-slate-700 dark:text-slate-300">{tr.title}</span>
+                      <span className={`mt-0.5 block text-sm font-semibold ${TONE[tr.tone].link}`}>{tr.meta}</span>
+                      <span className="mt-1 block text-sm text-slate-600 dark:text-slate-400">{tr.text}</span>
+                    </span>
+                    <span className="shrink-0 rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">Soon</span>
+                  </div>
+                )}
               </motion.li>
             ))}
           </motion.ul>
