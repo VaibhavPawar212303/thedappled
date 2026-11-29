@@ -6,7 +6,7 @@ import { TOOLS as AUTOMATION_TOOLS, type Tool } from "@/lib/tools";
 // /testing/automation (tool cards), /testing/automation/[tool] and /testing/mobile.
 // Design: Penpot "26 - Testing Learning Path", page "Roadmap – tracks".
 
-export type Tone = "blue" | "purple" | "green";
+export type Tone = "blue" | "purple" | "green" | "amber";
 
 export const TONES: Record<Tone, { chip: string; text: string; bar: string; soft: string; border: string; button: string; blob: string }> = {
   blue: {
@@ -35,6 +35,16 @@ export const TONES: Record<Tone, { chip: string; text: string; bar: string; soft
     border: "border-emerald-600",
     button: "bg-emerald-600 text-white hover:bg-emerald-700",
     blob: "bg-emerald-200/60 dark:bg-emerald-900/20",
+  },
+  // Amber is the "waiting" accent: used for a track that is coming soon (API testing).
+  amber: {
+    chip: "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300",
+    text: "text-amber-700 dark:text-amber-400",
+    bar: "bg-amber-500",
+    soft: "bg-amber-200 dark:bg-amber-900",
+    border: "border-amber-500",
+    button: "bg-amber-500 text-white hover:bg-amber-600",
+    blob: "bg-amber-200/60 dark:bg-amber-900/20",
   },
 };
 

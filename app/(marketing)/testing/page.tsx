@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Check, FlaskConical, Search, Smartphone, X } from "lucide-react";
+import { ArrowRight, Braces, Check, FlaskConical, Search, Smartphone, X } from "lucide-react";
 import { SignedIn, SignedOut, SignUpButton } from "@clerk/nextjs";
 import { auth } from "@clerk/nextjs/server";
 import { Button } from "@/components/ui/button";
@@ -90,12 +90,12 @@ export default async function TestingPage() {
         </div>
       </section>
 
-      {/* ROADMAP: three tracks. Design: Penpot "26 - Testing Learning Path", page "Roadmap – tracks", board A. */}
+      {/* ROADMAP: four tracks in a 2 × 2 grid. Design: Penpot "26 - Testing Learning Path", page "Roadmap – tracks", board "Testing roadmap — 4 tracks with API testing (new)". */}
       <section id="roadmap" className="mx-auto max-w-[90rem] scroll-mt-24 px-4 py-16 md:px-8 lg:py-24">
         <h2 className="text-center text-3xl font-extrabold tracking-tight sm:text-4xl">Your testing roadmap</h2>
         <p className="mt-3 text-center text-lg text-muted-foreground">Pick a track. Start with manual testing if you&apos;re new.</p>
 
-        <div className="mt-12 grid items-stretch gap-6 lg:grid-cols-3">
+        <div className="mx-auto mt-12 grid max-w-6xl items-stretch gap-6 md:grid-cols-2">
           <TrackCard
             href="/testing/manual"
             testid="track-manual-testing"
@@ -133,6 +133,18 @@ export default async function TestingPage() {
             blurb="Test Android and iOS apps: install the app on an emulator, find elements, tap, swipe and type, and run it in CI."
             chips={["Appium"]}
             cta="Start with Appium basics"
+          />
+          <TrackCard
+            testid="track-api"
+            tone="amber"
+            Icon={Braces}
+            title="API testing"
+            meta="REST APIs · coming soon"
+            pills={[{ label: "Coming soon", tone: "slate" }]}
+            blurb="Test the API behind the app: send requests, check status codes, JSON bodies and headers, handle auth, and run the suite in CI."
+            chips={["REST", "Postman", "Playwright API", "Auth"]}
+            cta="Coming soon"
+            soon
           />
         </div>
         <p className="mt-8 text-center text-sm font-medium text-muted-foreground">
