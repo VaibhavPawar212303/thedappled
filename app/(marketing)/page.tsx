@@ -29,7 +29,7 @@ export default async function LandingPage() {
     playwrightStages: automationSlugsFor(PLAYWRIGHT).length,
     cypressStages: automationSlugsFor(CYPRESS).length,
     dsaLessons: FOUNDATIONS_STEPS.filter((s) => s.href).length,
-    dsaSteps: FOUNDATIONS_STEPS.filter((s) => s.href).map((s) => ({ n: s.n, title: s.title, href: s.href!, isNew: s.id === "dsa-tracing" })),
+    dsaSteps: FOUNDATIONS_STEPS.filter((s) => s.href).map((s) => ({ n: s.n, title: s.title, href: s.href!, isNew: s.id === "dsa-max-ones" })),
   };
 
   return <LandingContent stats={stats} paths={paths} />;
