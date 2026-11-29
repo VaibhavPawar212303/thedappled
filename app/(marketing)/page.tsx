@@ -2,6 +2,7 @@ import { getLandingStats } from "@/actions/get-landing-stats";
 import type { Metadata } from "next";
 import { automationSlugsFor } from "@/lib/assignments";
 import { DSA_NEWEST_ID, FOUNDATIONS_STEPS } from "@/lib/dsa-lessons";
+import { DSA_PHASES, DSA_PROBLEMS } from "@/lib/dsa-path";
 import { CYPRESS, PLAYWRIGHT } from "@/lib/tools";
 import { MANUAL_STEPS } from "./testing/_components/roadmap-data";
 import LandingContent from "./_components/landing-content";
@@ -30,6 +31,14 @@ export default async function LandingPage() {
     cypressStages: automationSlugsFor(CYPRESS).length,
     dsaLessons: FOUNDATIONS_STEPS.filter((s) => s.href).length,
     dsaSteps: FOUNDATIONS_STEPS.filter((s) => s.href).map((s) => ({ n: s.n, title: s.title, href: s.href!, isNew: s.id === DSA_NEWEST_ID })),
+    dsaProblems: DSA_PROBLEMS.map((p) => ({ t: p.t, n: p.n, href: p.href })),
+    // Same phases as /dsa. A phase with no live lesson yet is shown as one "Soon" row.
+    dsaPhases: DSA_PHASES.map((p) => ({
+      name: p.name,
+      soon: p.soon,
+      goal: p.goal,
+      steps: p.steps.filter((s) => s.href).map((s) => ({ n: s.n, title: s.title, href: s.href!, isNew: s.id === DSA_NEWEST_ID })),
+    })),
   };
 
   return <LandingContent stats={stats} paths={paths} />;

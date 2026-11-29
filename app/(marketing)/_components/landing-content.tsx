@@ -26,7 +26,8 @@ import { motion } from "framer-motion";
 import type { LandingStats } from "@/actions/get-landing-stats";
 import { COMPILER_URL } from "../dsa/_components/dsa-footer";
 
-// Design: Penpot "01 - Landing", board "Landing - v4 (DSA + Compiler, 3 testing tracks)".
+// Design: Penpot "01 - Landing", board "Landing - v4 (DSA + Compiler, 3 testing tracks)"; the DSA section follows
+// board "Landing - v4 change (DSA section in phases)".
 
 const fadeIn = {
   hidden: { opacity: 0, y: 20 },
@@ -46,6 +47,8 @@ export type LandingPaths = {
   cypressStages: number;
   dsaLessons: number;
   dsaSteps: { n: number; title: string; href: string; isNew: boolean }[];
+  dsaProblems: { t: string; n: number; href: string }[];
+  dsaPhases: { name: string; soon: boolean; goal: string; steps: { n: number; title: string; href: string; isNew: boolean }[] }[];
 };
 
 interface LandingContentProps {
@@ -601,18 +604,18 @@ export default function LandingContent({ stats, paths }: LandingContentProps) {
 
       {/* 5b. DSA PATH */}
       <section className="py-24 px-4 bg-slate-50 dark:bg-slate-900/50 border-t border-slate-200 dark:border-slate-800">
-        <div className="max-w-6xl mx-auto grid lg:grid-cols-2 gap-12 items-center">
+        <div className="max-w-6xl mx-auto grid lg:grid-cols-2 gap-12 items-start">
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-100px" }} variants={fadeIn} className="space-y-6">
             <span className="inline-flex items-center gap-1.5 rounded-md bg-blue-100 px-3 py-1 text-sm font-semibold text-blue-700 dark:bg-blue-950 dark:text-blue-300">
               <Braces className="h-4 w-4" /> DSA path · New
             </span>
             <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-slate-50">Learn DSA step by step, then run it yourself</h2>
             <p className="text-lg leading-relaxed text-slate-600 dark:text-slate-400">
-              Short lessons in plain English first, then C. Every chapter starts with what the last one taught, and every program opens in
-              the Thedappled Compiler so you can step through it line by line.
+              Short lessons in plain English first, then C. {paths.dsaPhases.length} phases take you from &ldquo;what is an algorithm?&rdquo; to real interview
+              problems, and every program opens in the Thedappled Compiler so you can step through it line by line.
             </p>
             <ul className="space-y-3">
-              {["Plain English first, then C", "Run in Compiler on every program", "A 5-question check at the end of each step"].map((t) => (
+              {["Plain English first, then C", "Run every program in the Compiler", "A short check at the end of each step"].map((t) => (
                 <li key={t} className="flex items-center gap-3 text-slate-700 dark:text-slate-300">
                   <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
                     <Check className="h-3 w-3" />
@@ -628,35 +631,76 @@ export default function LandingContent({ stats, paths }: LandingContentProps) {
                 </Link>
               </Button>
               <Button asChild size="lg" variant="outline" className="rounded-xl px-6 border-slate-300 dark:border-slate-700">
-                <a href={COMPILER_URL} target="_blank" rel="noopener noreferrer">Open the Compiler</a>
+                <Link href="/dsa#roadmap">See the full path</Link>
               </Button>
+            </div>
+            <div data-testid="landing-dsa-problems" className="pt-4">
+              <p className="flex items-center justify-between text-xs font-bold uppercase tracking-wide text-slate-500">
+                Problems you&apos;ll solve
+                <span className="normal-case tracking-normal text-blue-600 dark:text-blue-400">{paths.dsaProblems.length} in C</span>
+              </p>
+              <ul className="m-0 mt-3 grid list-none gap-2.5 p-0 sm:grid-cols-2">
+                {paths.dsaProblems.map((p) => (
+                  <li key={p.t}>
+                    <Link
+                      href={p.href}
+                      className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-800 transition hover:border-blue-300 hover:shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-blue-800"
+                    >
+                      <span className="min-w-0 truncate">{p.t}</span>
+                      <span className="shrink-0 rounded-full bg-blue-100 px-2 py-0.5 text-[11px] font-bold text-blue-700 dark:bg-blue-950 dark:text-blue-300">Step {p.n}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
           </motion.div>
 
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeIn} className="space-y-4">
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-              <p className="flex items-center justify-between text-xs font-bold uppercase tracking-wide text-slate-500">
+            <div data-testid="landing-dsa-phases" className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+              <p className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold uppercase tracking-wide text-slate-500">
                 Foundations
-                <span className="normal-case tracking-normal text-blue-600 dark:text-blue-400">{paths.dsaLessons} lessons live</span>
+                <span className="normal-case tracking-normal text-blue-600 dark:text-blue-400">
+                  {paths.dsaLessons} lessons live · {paths.dsaProblems.length} problems
+                </span>
               </p>
-              <ol className="m-0 mt-4 list-none space-y-2.5 p-0">
-                {paths.dsaSteps.map((s) => (
-                  <li key={s.href}>
-                    <Link href={s.href} className="group flex items-center gap-3 text-[15px]">
-                      <span
-                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${s.isNew ? "bg-blue-600 text-white" : "bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300"}`}
-                      >
-                        {s.n}
+              <ol className="m-0 mt-4 list-none space-y-4 p-0">
+                {paths.dsaPhases.map((ph, pi) =>
+                  ph.soon ? (
+                    <li key={ph.name} className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-[13px] dark:border-slate-800 dark:bg-slate-950/40">
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[11px] font-bold text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                        {pi + 1}
                       </span>
-                      <span className={`group-hover:underline ${s.isNew ? "font-bold text-blue-700 dark:text-blue-300" : "text-slate-700 dark:text-slate-300"}`}>{s.title}</span>
-                      {s.isNew && (
-                        <span className="ml-auto rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
-                          New · step {s.n}
-                        </span>
-                      )}
-                    </Link>
-                  </li>
-                ))}
+                      <span className="min-w-0 flex-1 font-semibold text-slate-500 dark:text-slate-400">
+                        {ph.name}: {ph.goal.toLowerCase()}
+                      </span>
+                      <span className="shrink-0 text-xs font-bold text-slate-400">Soon</span>
+                    </li>
+                  ) : (
+                    <li key={ph.name}>
+                      <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wide text-blue-600 dark:text-blue-400">
+                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-600 text-[11px] text-white">{pi + 1}</span>
+                        {ph.name}
+                      </p>
+                      <ol className="m-0 mt-2 grid list-none gap-x-4 gap-y-2 p-0 sm:grid-cols-2">
+                        {ph.steps.map((s) => (
+                          <li key={s.href}>
+                            <Link href={s.href} className="group flex items-center gap-2.5 text-[14px]">
+                              <span
+                                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${s.isNew ? "bg-blue-600 text-white" : "bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300"}`}
+                              >
+                                {s.n}
+                              </span>
+                              <span className={`group-hover:underline ${s.isNew ? "font-bold text-blue-700 dark:text-blue-300" : "text-slate-700 dark:text-slate-300"}`}>{s.title}</span>
+                              {s.isNew && (
+                                <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">New</span>
+                              )}
+                            </Link>
+                          </li>
+                        ))}
+                      </ol>
+                    </li>
+                  ),
+                )}
               </ol>
             </div>
             <div className="overflow-hidden rounded-2xl bg-slate-900" aria-hidden="true">
