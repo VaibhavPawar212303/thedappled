@@ -295,7 +295,7 @@ export default function LandingContent({ stats, paths }: LandingContentProps) {
     },
     {
       title: "Mobile testing",
-      meta: "Appium · coming soon",
+      meta: "Appium · step 1 live",
       text: "Emulators, locators, gestures, waits and CI for Android and iOS.",
       href: "/testing/mobile",
       Icon: Smartphone,

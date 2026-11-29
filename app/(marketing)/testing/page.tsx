@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { TOOLS as AUTOMATION_TOOLS } from "@/lib/tools";
 import { doneCount, loadRoadmapProgress, MANUAL_STEPS, toolSteps } from "./_components/roadmap-data";
 import { TrackCard } from "./_components/track-card";
+import { APPIUM_LIVE } from "@/lib/appium-lessons";
 import { ManualPendingSync } from "./manual-testing/_components/manual-pending-sync";
 
 export const metadata: Metadata = {
@@ -127,11 +128,11 @@ export default async function TestingPage() {
             tone="green"
             Icon={Smartphone}
             title="Mobile testing"
-            meta="1 tool · coming soon"
+            meta={`1 tool · ${APPIUM_LIVE} lesson live`}
             pills={[{ label: "New" }]}
             blurb="Test Android and iOS apps: install the app on an emulator, find elements, tap, swipe and type, and run it in CI."
             chips={["Appium"]}
-            cta="See what's coming"
+            cta="Start with Appium basics"
           />
         </div>
         <p className="mt-8 text-center text-sm font-medium text-muted-foreground">

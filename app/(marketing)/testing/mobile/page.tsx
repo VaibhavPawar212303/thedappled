@@ -1,64 +1,72 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Check, Smartphone } from "lucide-react";
+import { Smartphone } from "lucide-react";
+import { APPIUM_LIVE, APPIUM_STEPS } from "@/lib/appium-lessons";
 import { TrackCard } from "../_components/track-card";
 import { TrackHero } from "../_components/track-hero";
 
 export const metadata: Metadata = {
-  title: "Mobile testing track – Appium (coming soon)",
-  description: "The mobile testing track: test Android and iOS apps with Appium. Its stages are being built: emulators, locators, gestures, waits, page objects and CI.",
+  title: "Mobile testing track – Appium",
+  description:
+    "The mobile testing track: test Android apps with Appium. Step 1, Appium basics, is live: capabilities, sessions, locators and a first Mocha test. Next: Inspector, gestures, waits, screen objects and CI.",
   alternates: { canonical: "/testing/mobile" },
 };
 
-const PLANNED = [
-  "Set up Appium with an Android emulator and an iOS simulator",
-  "Find elements: accessibility id, id, XPath and when to use each",
-  "Tap, type, swipe, scroll and long-press",
-  "Waits, app state and resetting between tests",
-  "Page objects for screens",
-  "Run on a device cloud or in GitHub Actions",
-];
-
-// Design: Penpot "26 - Testing Learning Path", page "Roadmap – tracks", board E.
+// Design: Penpot "26 - Testing Learning Path", page "Mobile 1 – Appium basics", board "Mobile track — with Appium step 1 (new)".
 export default function MobileTrackPage() {
+  const first = APPIUM_STEPS[0];
   return (
     <div className="bg-background text-foreground">
       <TrackHero
         crumbs={[{ label: "Testing", href: "/testing" }, { label: "Mobile testing" }]}
         label="Track · New · 1 tool"
         title="Mobile testing"
-        blurb="Test Android and iOS apps the way mobile teams do. The first tool is Appium; its stages are being built."
+        blurb="Test Android and iOS apps the way mobile teams do. Start with Appium: step 1 is live, the next steps are on the way."
         tone="green"
       />
       <section className="mx-auto max-w-6xl px-4 py-12 md:px-8">
         <div className="grid items-stretch gap-6 md:grid-cols-2">
           <TrackCard
+            href={first.href}
             testid="tool-appium"
             tone="green"
             Icon={Smartphone}
             title="Appium"
-            meta="Android and iOS · coming soon"
-            pills={[{ label: "Coming soon", tone: "slate" }]}
+            meta={`Android · ${APPIUM_LIVE} of ${APPIUM_STEPS.length} steps live`}
+            pills={[{ label: `Step ${APPIUM_LIVE} live` }]}
             blurb="One WebDriver-based API for native, hybrid and mobile web apps on Android and iOS."
-            chips={["Emulators", "Locators", "Gestures", "CI"]}
-            cta="Coming soon"
-            soon
+            chips={["Emulators", "Capabilities", "Locators", "Mocha"]}
+            cta={`Start step 1: ${first.title}`}
           />
-          <div className="rounded-3xl border bg-slate-50 p-6 sm:p-7 dark:bg-slate-900/40">
-            <h2 className="text-lg font-extrabold">What the Appium stages will cover</h2>
-            <ul className="m-0 mt-5 list-none space-y-4 p-0">
-              {PLANNED.map((p) => (
-                <li key={p} className="flex items-start gap-3 text-[15px] font-medium">
-                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
-                    <Check className="h-3 w-3" />
+          <div data-testid="appium-steps" className="rounded-3xl border bg-slate-50 p-6 sm:p-7 dark:bg-slate-900/40">
+            <h2 className="text-lg font-extrabold">Appium steps</h2>
+            <ol className="m-0 mt-5 list-none space-y-4 p-0">
+              {APPIUM_STEPS.map((s) => (
+                <li key={s.n} className="flex items-center gap-3 text-[15px]">
+                  <span
+                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${
+                      s.href ? "bg-emerald-600 text-white" : "bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
+                    }`}
+                  >
+                    {s.n}
                   </span>
-                  {p}
+                  {s.href ? (
+                    <Link href={s.href} className="font-bold text-emerald-700 hover:underline dark:text-emerald-400">
+                      {s.title}
+                    </Link>
+                  ) : (
+                    <span className="min-w-0 flex-1 font-medium text-muted-foreground">{s.title}</span>
+                  )}
+                  {s.href && s.isNew && (
+                    <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">New</span>
+                  )}
+                  {!s.href && <span className="shrink-0 text-xs font-bold text-slate-400">Soon</span>}
                 </li>
               ))}
-            </ul>
+            </ol>
             <p className="mt-6 text-sm text-muted-foreground">
-              Until then, the <Link href="/testing/manual" className="font-semibold text-blue-600 hover:underline dark:text-blue-400">manual testing</Link> and{" "}
-              <Link href="/testing/automation" className="font-semibold text-purple-600 hover:underline dark:text-purple-400">automation</Link> tracks are open.
+              The <Link href="/testing/manual" className="font-semibold text-blue-600 hover:underline dark:text-blue-400">manual testing</Link> and{" "}
+              <Link href="/testing/automation" className="font-semibold text-purple-600 hover:underline dark:text-purple-400">automation</Link> tracks are open too.
             </p>
           </div>
         </div>
