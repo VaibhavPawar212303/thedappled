@@ -20,7 +20,7 @@ export const DSA_FOUNDATIONS = "dsa-foundations";
 // change, so saved progress is kept. Step 4 ("Tracing code") was then added after Coding basics and the
 // later steps moved down one again (Penpot page "Foundations 4 – Tracing code"). Step 5 ("Neighbours &
 // swaps") then took two problems out of Tracing code, and the later steps moved down one once more.
-// Step 6 ("Concatenation of Array") was added after it the same way, then step 7 ("Shuffle the Array").
+// Step 6 ("Concatenation of Array") was added after it the same way, then step 7 ("Shuffle the Array") and step 8 ("Max Consecutive Ones").
 export const FOUNDATIONS_STEPS: DsaStep[] = [
   { n: 0, id: "dsa-intro", title: "What is DSA?", blurb: "Data structures and algorithms in plain words, with everyday examples.", href: "/dsa/foundations/what-is-dsa", isNew: true },
   { n: 1, id: "dsa-algorithms", title: "What is an algorithm?", blurb: "Recipes, the phone-book search, and counting steps instead of seconds.", href: "/dsa/foundations/algorithms", isNew: true },
@@ -30,14 +30,15 @@ export const FOUNDATIONS_STEPS: DsaStep[] = [
   { n: 5, id: "dsa-neighbours-swaps", title: "Neighbours & swaps", blurb: "Compare each item with its neighbour, swap safely, reverse with two pointers.", href: "/dsa/foundations/neighbours-and-swaps", isNew: true },
   { n: 6, id: "dsa-concatenation", title: "Concatenation of Array", blurb: "Your first new array: copy nums twice into ans, writing at i and i + n.", href: "/dsa/foundations/concatenation-of-array", isNew: true },
   { n: 7, id: "dsa-shuffle", title: "Shuffle the Array", blurb: "Weave two halves into one, like a zipper: write at 2i and 2i + 1.", href: "/dsa/foundations/shuffle-the-array", isNew: true },
-  { n: 8, id: "dsa-reading-loops", title: "Reading loops", blurb: "No loop O(1), one loop O(n), loop in a loop O(n²), halving O(log n).", href: "/dsa/foundations/reading-loops", isNew: true },
-  { n: 9, id: "dsa-comparing", title: "Comparing two solutions", blurb: "Best and worst case, brute force vs better, and O, Ω and Θ.", href: "/dsa/foundations/comparing-solutions", isNew: true },
-  { n: 10, id: "dsa-growth-memory", title: "Growth rates & memory", blurb: "Nine growth rates from O(1) to O(n!), and space complexity.", href: "/dsa/foundations/growth-rates", isNew: true },
-  { n: 11, id: "dsa-arrays", title: "Arrays & strings", blurb: "Indexing, in-place updates, prefix sums and string building." },
-  { n: 12, id: "dsa-hashing", title: "Hashing", blurb: "Hash maps and sets for counting, lookups and de-duplication." },
-  { n: 13, id: "dsa-linked-lists", title: "Linked lists", blurb: "Pointers, reversal, fast and slow runners, merging lists." },
-  { n: 14, id: "dsa-stacks-queues", title: "Stacks & queues", blurb: "LIFO and FIFO, balanced brackets, monotonic stacks." },
-  { n: 15, id: "dsa-recursion", title: "Recursion", blurb: "Base cases, the call stack, and thinking in smaller problems." },
+  { n: 8, id: "dsa-max-ones", title: "Max Consecutive Ones", blurb: "Count a streak, reset it on a 0, and keep the best: two numbers, one walk.", href: "/dsa/foundations/max-consecutive-ones", isNew: true },
+  { n: 9, id: "dsa-reading-loops", title: "Reading loops", blurb: "No loop O(1), one loop O(n), loop in a loop O(n²), halving O(log n).", href: "/dsa/foundations/reading-loops", isNew: true },
+  { n: 10, id: "dsa-comparing", title: "Comparing two solutions", blurb: "Best and worst case, brute force vs better, and O, Ω and Θ.", href: "/dsa/foundations/comparing-solutions", isNew: true },
+  { n: 11, id: "dsa-growth-memory", title: "Growth rates & memory", blurb: "Nine growth rates from O(1) to O(n!), and space complexity.", href: "/dsa/foundations/growth-rates", isNew: true },
+  { n: 12, id: "dsa-arrays", title: "Arrays & strings", blurb: "Indexing, in-place updates, prefix sums and string building." },
+  { n: 13, id: "dsa-hashing", title: "Hashing", blurb: "Hash maps and sets for counting, lookups and de-duplication." },
+  { n: 14, id: "dsa-linked-lists", title: "Linked lists", blurb: "Pointers, reversal, fast and slow runners, merging lists." },
+  { n: 15, id: "dsa-stacks-queues", title: "Stacks & queues", blurb: "LIFO and FIFO, balanced brackets, monotonic stacks." },
+  { n: 16, id: "dsa-recursion", title: "Recursion", blurb: "Base cases, the call stack, and thinking in smaller problems." },
 ];
 
 // The "chapter bridge" at the top of each lesson: what the last chapter covered, and what this one adds.
@@ -52,7 +53,8 @@ export const DSA_BRIDGES: Record<string, DsaBridge> = {
   "dsa-neighbours-swaps": { recap: "Trace a loop by hand, row by row, and three first problems in C.", now: ["Compare each item with its neighbour", "Swap two boxes safely with tmp", "Two pointers: reverse in place"] },
   "dsa-concatenation": { recap: "Compare neighbours, swap with tmp, reverse in place with two pointers.", now: ["Read a problem: input, output, example", "Build a new array of size 2n", "Write at a shifted index: i + n"] },
   "dsa-shuffle": { recap: "Built a new array of 2n and wrote each item at i and at the shifted index i + n.", now: ["Spot the x1, y1, x2, y2 pattern", "Write at 2i and 2i + 1", "Fix the \"sits on the last one\" bug"] },
-  "dsa-reading-loops": { recap: "Loops you can trace row by row; each run of a loop body is one step. Concatenation and Shuffle each ran their loop n times.", now: ["Count those steps to get Big-O", "O(1), O(n), O(n²), O(log n)", "Simplify 3n² + 5n + 2"] },
+  "dsa-max-ones": { recap: "Wove two halves into one, writing x at 2i and y at 2i + 1.", now: ["Count a streak and reset it", "Keep a record: the best so far", "When comparing neighbours is wrong"] },
+  "dsa-reading-loops": { recap: "Loops you can trace row by row; each run of a loop body is one step. Concatenation, Shuffle and Max Consecutive Ones each ran their loop n times.", now: ["Count those steps to get Big-O", "O(1), O(n), O(n²), O(log n)", "Simplify 3n² + 5n + 2"] },
   "dsa-comparing": { recap: "Read Big-O straight from the loops: one loop O(n), nested O(n²).", now: ["Best case and worst case", "Brute force → better", "Same Big-O, different code; O, Ω, Θ"] },
   "dsa-growth-memory": { recap: "Compare two correct solutions with best / worst case and O, Ω, Θ.", now: ["Nine growth rates, O(1) to O(n!)", "Space complexity: extra memory", "Rules of thumb for Big-O"] },
 };
@@ -185,7 +187,7 @@ const CONCATENATION: DsaQuestion[] = [
     q: "One loop writing both copies vs. two loops, one copy each. Which is correct?",
     options: ["Only one loop", "Only two loops", "Both give the same ans", "Neither"],
     answer: 2,
-    why: "Both write every box of ans exactly once. Step 9 shows they are equally fast too: O(n).",
+    why: "Both write every box of ans exactly once. Step 10 shows they are equally fast too: O(n).",
   },
 ];
 
@@ -219,6 +221,39 @@ const SHUFFLE: DsaQuestion[] = [
     options: ["O(1)", "O(n)", "O(n²)", "O(log n)"],
     answer: 1,
     why: "One loop runs n times and does 2 writes each time. Double n and the work doubles: O(n).",
+  },
+];
+
+const MAX_ONES: DsaQuestion[] = [
+  {
+    q: "What is the answer for {1, 0, 1, 1, 0, 1}?",
+    options: ["1", "2", "4", "3"],
+    answer: 1,
+    why: "The runs of 1s have lengths 1, 2 and 1. The longest is 2.",
+  },
+  {
+    q: "What should happen to count when you meet a 0?",
+    options: ["Nothing", "It goes back to 0", "It goes down by 1", "It becomes best"],
+    answer: 1,
+    why: "A 0 breaks the run, so the streak starts again from 0. Writing count; on its own changes nothing.",
+  },
+  {
+    q: "Why do we need best as well as count?",
+    options: ["count forgets an old streak once it resets", "To make the loop faster", "C needs two variables", "best counts the 0s"],
+    answer: 0,
+    why: "count only knows the streak right now. best keeps the record, even after that streak is broken.",
+  },
+  {
+    q: "Why is counting nums[i] == nums[i + 1] wrong here?",
+    options: ["It also counts pairs of 0s, and counts pairs, not items", "It is too slow", "It changes nums", "It is right"],
+    answer: 0,
+    why: "It answers \"how many equal neighbours?\". {1, 1, 0, 0, 0} gives 3, but the longest run of 1s is 2.",
+  },
+  {
+    q: "How much extra memory does the solution use?",
+    options: ["O(1): just count and best", "O(n): a new array", "O(n²)", "O(log n)"],
+    answer: 0,
+    why: "Two counters, however long nums is. No new array is built.",
   },
 ];
 
@@ -428,6 +463,7 @@ export const DSA_QUIZZES: Record<string, DsaQuestion[]> = {
   "dsa-neighbours-swaps": NEIGHBOURS_SWAPS,
   "dsa-concatenation": CONCATENATION,
   "dsa-shuffle": SHUFFLE,
+  "dsa-max-ones": MAX_ONES,
   "dsa-reading-loops": READING_LOOPS,
   "dsa-techniques": TECHNIQUES,
   "dsa-comparing": COMPARING,
