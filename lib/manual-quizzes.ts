@@ -155,6 +155,24 @@ export const MANUAL_LESSONS: ManualLesson[] = [
 
 export const manualLesson = (slug: string): ManualLesson | undefined => MANUAL_LESSONS.find((l) => l.slug === slug);
 
+// Tries per question as reported by the browser (Submit clicks until the answer was right). Like the
+// hint count it is an honesty value: each must be a whole number from 1 to the number of options
+// (a wrong option can't be submitted twice). Anything else, or a missing list, gives null (not tracked).
+export function cleanTries(lesson: ManualLesson, raw: unknown): number[] | null {
+  if (!Array.isArray(raw) || raw.length !== lesson.questions.length) return null;
+  const ok = raw.every((n, i) => Number.isInteger(n) && n >= 1 && n <= lesson.questions[i].options.length);
+  return ok ? (raw as number[]) : null;
+}
+
+// A saved quiz pass, kept in the step event's signals.
+export type QuizResult = { answers: number[]; tries: number[] | null; hints: number; at: string };
+
+// Total attempts in a saved pass; a pass from before tries were tracked counts as perfect (one per question).
+export function attemptsOf(signals: unknown, questions: number): number {
+  const tries = (signals as { tries?: unknown } | null)?.tries;
+  return Array.isArray(tries) && tries.every((n) => Number.isInteger(n) && n >= 1) ? tries.reduce((s: number, n: number) => s + n, 0) : questions;
+}
+
 // Score submitted answers (one option index per question). Anything malformed scores 0 for that question.
 export function gradeQuiz(lesson: ManualLesson, answers: unknown): { score: number; total: number } {
   const list = Array.isArray(answers) ? answers : [];

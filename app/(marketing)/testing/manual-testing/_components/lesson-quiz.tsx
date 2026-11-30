@@ -5,31 +5,39 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { SignInButton, useAuth } from "@clerk/nextjs";
 import { ArrowRight, Check, Info, Lightbulb } from "lucide-react";
-import type { ManualLessonSlug, QuizQuestion } from "@/lib/manual-quizzes";
+import type { ManualLessonSlug, QuizQuestion, QuizResult } from "@/lib/manual-quizzes";
 import { Feedback, FinishedHead, NextButton, QuizHeader, QuizOption, SubmitButton } from "@/app/(marketing)/dsa/_components/dsa-quiz";
 import { readPending, savePending, sendQuiz, type Pending } from "./manual-pending";
 
 export type { QuizQuestion };
 
-type Saved = { passed: boolean; counted: boolean; done: number; totalSteps: number };
+type Saved = { passed: boolean; counted: boolean; done: number; totalSteps: number; attempts: number | null };
+
+const sum = (list: number[]) => list.reduce((a, b) => a + b, 0);
+// "1st try", "3 tries"
+const triesLabel = (n: number) => (n === 1 ? "1st try" : `${n} tries`);
 
 // Self-check at the end of a Manual testing lesson, one question at a time (a slider). Pick an answer
 // and Submit: a wrong answer turns red (with an optional hint) and the learner picks again; a right one
 // shows why and Next moves on. When all are right the answers go to the server, which re-grades them
 // and — on 5 of 5 — saves the step (progress + leaderboard). Passing with any hint completes the step
 // but gives no leaderboard points. Signed out, a finished quiz is kept in this browser and saved as
-// soon as the learner signs in.
+// soon as the learner signs in. Every Submit counts as an attempt (5 is perfect); fewer attempts rank
+// higher on the Manual testing board. A learner who already passed sees their saved answers and tries,
+// and can practise again without changing that result.
 // Design: Penpot "26 - Testing Learning Path", page "Manual testing", boards "Manual quiz slider — …".
 export function LessonQuiz({
   lesson,
   questions,
   signedIn: signedInOnServer,
   next,
+  previous = null,
 }: {
   lesson: ManualLessonSlug;
   questions: QuizQuestion[];
   signedIn: boolean;
   next?: { label: string; href: string };
+  previous?: QuizResult | null; // the learner's saved pass, if they have one
 }) {
   const router = useRouter();
   // The server's answer at render time, or Clerk's live state (true as soon as the sign-in modal closes).
@@ -47,6 +55,20 @@ export function LessonQuiz({
   const [saving, setSaving] = React.useState(false);
   const [saved, setSaved] = React.useState<Saved | null>(null);
   const [saveError, setSaveError] = React.useState(false);
+  const [tries, setTries] = React.useState<number[]>(() => questions.map(() => 0)); // Submit clicks per question
+  const [reviewing, setReviewing] = React.useState(Boolean(previous)); // showing the saved answers
+  const practice = Boolean(previous); // already passed: a new run is practice and isn't saved
+
+  const reset = () => {
+    setIdx(0);
+    setPicked(questions.map(() => null));
+    setRight(questions.map(() => false));
+    setWrongPick(null);
+    setMissed(questions.map(() => false));
+    setHintOpen(questions.map(() => false));
+    setTries(questions.map(() => 0));
+    setFinished(false);
+  };
 
   const q = questions[idx];
   const sel = picked[idx];
@@ -63,7 +85,7 @@ export function LessonQuiz({
       try {
         const d = await sendQuiz(lesson, p);
         if (!d) throw new Error();
-        setSaved({ passed: Boolean(d.passed), counted: Boolean(d.counted), done: d.done, totalSteps: d.totalSteps });
+        setSaved({ passed: Boolean(d.passed), counted: Boolean(d.counted), done: d.done, totalSteps: d.totalSteps, attempts: d.attempts ?? null });
         if (d.passed) router.refresh(); // update the "Completed" badge and sidebar progress
       } catch {
         setSaveError(true);
@@ -77,6 +99,7 @@ export function LessonQuiz({
 
   const check = () => {
     if (sel === null) return;
+    setTries((t) => t.map((v, i) => (i === idx ? v + 1 : v)));
     if (sel === q.answer) {
       setRight((r) => r.map((v, i) => (i === idx ? true : v)));
       setWrongPick(null);
@@ -93,7 +116,8 @@ export function LessonQuiz({
       return;
     }
     setFinished(true);
-    const p = { answers: picked, hints: hintsUsed };
+    if (practice) return; // the saved pass stays as it was
+    const p = { answers: picked, hints: hintsUsed, tries };
     if (signedIn) void submit(p);
     else savePending(lesson, p);
   };
@@ -105,21 +129,50 @@ export function LessonQuiz({
     if (!signedIn || autoSaved.current) return;
     const stored = readPending(lesson);
     const pending: Pending | null =
-      stored && stored.answers.length === total ? stored : finished && !saved ? { answers: picked, hints: hintsUsed } : null;
+      stored && stored.answers.length === total ? stored : finished && !saved && !practice ? { answers: picked, hints: hintsUsed, tries } : null;
     if (!pending) return;
     autoSaved.current = true;
     setPicked(pending.answers);
     setRight(questions.map((qq, i) => pending.answers[i] === qq.answer));
     setFinished(true);
+    setReviewing(false);
     void submit(pending);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [signedIn]);
 
   return (
     <section id="quiz" data-testid="lesson-quiz" className="scroll-mt-24 rounded-2xl border-[1.5px] border-blue-600 bg-card p-6 sm:p-8">
+      {reviewing && previous ? (
+        <Review
+          questions={questions}
+          previous={previous}
+          onPractice={() => {
+            reset();
+            setReviewing(false);
+          }}
+        />
+      ) : (
+      <>
       <QuizHeader total={total} idx={idx} right={right} finished={finished} />
 
-      {finished ? (
+      {finished && practice ? (
+        <div data-testid="quiz-practice-result" role="status" className="mt-8">
+          <FinishedHead total={total} />
+          <div className="mt-3 flex flex-wrap items-center gap-4 rounded-xl border border-blue-300 bg-blue-50 px-5 py-4 dark:border-blue-900 dark:bg-blue-950/40">
+            <div className="min-w-0 flex-1">
+              <p className="font-extrabold text-blue-700 dark:text-blue-300">
+                Practice run: {sum(tries)} attempts for {total} questions.
+              </p>
+              <p className="text-sm text-blue-900 dark:text-blue-200">
+                Practice isn’t saved. Your result stays {previous?.tries ? `${sum(previous.tries)} attempts` : "as it was"}, and so does your rank.
+              </p>
+            </div>
+            <button type="button" data-testid="quiz-back-to-answers" onClick={() => setReviewing(true)} className="h-10 shrink-0 rounded-[10px] bg-blue-600 px-5 text-sm font-bold text-white hover:bg-blue-700">
+              Back to your answers
+            </button>
+          </div>
+        </div>
+      ) : finished ? (
         <div data-testid="quiz-result" role="status" className="mt-8">
           <FinishedHead total={total} />
           <ResultPanel
@@ -130,7 +183,7 @@ export function LessonQuiz({
             hintsUsed={hintsUsed}
             total={total}
             next={next}
-            onRetry={() => submit({ answers: picked, hints: hintsUsed })}
+            onRetry={() => submit({ answers: picked, hints: hintsUsed, tries })}
           />
         </div>
       ) : (
@@ -186,7 +239,65 @@ export function LessonQuiz({
           </div>
         </>
       )}
+      </>
+      )}
     </section>
+  );
+}
+
+// A learner who already passed: their saved answers, the try each was solved on, and why it's right.
+function Review({ questions, previous, onPractice }: { questions: QuizQuestion[]; previous: QuizResult; onPractice: () => void }) {
+  const attempts = previous.tries ? sum(previous.tries) : null;
+  // Fixed locale and time zone so the server and the browser render the same date.
+  const date = new Date(previous.at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  return (
+    <div data-testid="quiz-review">
+      <p className="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Check your understanding</p>
+      <h3 className="mt-2 text-2xl font-extrabold">Your answers</h3>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">Passed {date}</span>
+        <span data-testid="quiz-attempts" className="rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-blue-700 dark:bg-blue-950 dark:text-blue-300">
+          {attempts !== null ? `${attempts} attempts for ${questions.length} questions` : "Passed before attempts were counted"}
+        </span>
+        {previous.hints > 0 && (
+          <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-700 dark:bg-amber-950/50 dark:text-amber-300">
+            {previous.hints} hint{previous.hints === 1 ? "" : "s"} used
+          </span>
+        )}
+      </div>
+      <ol className="m-0 mt-5 list-none space-y-3 p-0">
+        {questions.map((q, i) => {
+          const ans = previous.answers[i] ?? q.answer;
+          const n = previous.tries?.[i];
+          return (
+            <li key={q.q} data-testid={`quiz-review-q${i + 1}`} className="rounded-xl border bg-slate-50 px-4 py-3 dark:bg-slate-900/40">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <p className="min-w-0 flex-1 font-bold">
+                  {i + 1}. {q.q}
+                </p>
+                {n !== undefined && (
+                  <span
+                    className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold ${n === 1 ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300" : "bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300"}`}
+                  >
+                    {triesLabel(n)}
+                  </span>
+                )}
+              </div>
+              <p className="mt-1.5 flex items-center gap-2 text-sm font-semibold text-emerald-700 dark:text-emerald-400">
+                <Check className="h-4 w-4 shrink-0" aria-hidden="true" /> Your answer: {q.options[ans] ?? q.options[q.answer]}
+              </p>
+              <p className="mt-1 text-sm text-muted-foreground">{q.why}</p>
+            </li>
+          );
+        })}
+      </ol>
+      <div className="mt-6 flex flex-wrap items-center gap-4">
+        <button type="button" data-testid="quiz-practice" onClick={onPractice} className="h-11 rounded-[10px] bg-blue-600 px-6 text-sm font-bold text-white hover:bg-blue-700">
+          Practice again
+        </button>
+        <p className="text-sm text-muted-foreground">Practice runs don’t change your saved result or rank.</p>
+      </div>
+    </div>
   );
 }
 
@@ -211,6 +322,8 @@ function ResultPanel({
 }) {
   const box = "mt-3 flex flex-wrap items-center gap-4 rounded-xl border px-5 py-4";
   const hintNote = `${hintsUsed} hint${hintsUsed === 1 ? "" : "s"} used`;
+  // Attempts in the saved pass (the first one; a repeat pass never changes it).
+  const attemptsNote = saved?.attempts ? ` · solved in ${saved.attempts} attempts (${total} is perfect)` : "";
 
   if (!signedIn) {
     return (
@@ -257,7 +370,7 @@ function ResultPanel({
         <div className="min-w-0 flex-1">
           <p className="font-extrabold text-amber-700 dark:text-amber-300">Step complete – no leaderboard points ({hintNote}).</p>
           <p className="text-sm text-amber-800 dark:text-amber-300/80">
-            Progress is saved ({saved.done} of {saved.totalSteps} Manual testing steps done) and you can go on to the next lesson.
+            Progress is saved ({saved.done} of {saved.totalSteps} Manual testing steps done{attemptsNote}) and you can go on to the next lesson.
           </p>
         </div>
         {nextLink("bg-amber-600 hover:bg-amber-700")}
@@ -275,7 +388,7 @@ function ResultPanel({
           {total} of {total} — step complete, progress saved.
         </p>
         <p className="text-sm text-emerald-700 dark:text-emerald-400">
-          {saved.done} of {saved.totalSteps} Manual testing steps done · you&apos;re on the leaderboard.
+          {saved.done} of {saved.totalSteps} Manual testing steps done{attemptsNote} · you&apos;re on the leaderboard.
         </p>
       </div>
       {nextLink("bg-emerald-600 hover:bg-emerald-700")}

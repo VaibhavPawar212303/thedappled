@@ -3,7 +3,7 @@ import Link from "next/link";
 import { auth } from "@clerk/nextjs/server";
 import { ArrowLeft, Check, Clock } from "lucide-react";
 import { MANUAL_LESSONS, manualLesson, type ManualLessonSlug } from "@/lib/manual-quizzes";
-import { getManualProgress } from "@/lib/manual-progress";
+import { getManualProgress, getManualQuizResult } from "@/lib/manual-progress";
 import { LessonQuiz } from "./lesson-quiz";
 import { ManualPendingSync } from "./manual-pending-sync";
 
@@ -52,6 +52,8 @@ export async function LessonLayout({
   const progress = await getManualProgress(userId);
   const doneSet = new Set<string>(progress?.done ?? []);
   const completed = doneSet.has(L.step);
+  // On a revisit the quiz shows the learner's saved answers and tries instead of a blank quiz.
+  const previous = completed ? await getManualQuizResult(userId, L.step) : null;
   const sections = toc.filter((t) => t.id !== "quiz").length;
   const firstOpen = MANUAL_LESSONS.find((l) => !doneSet.has(l.step));
 
@@ -97,6 +99,7 @@ export async function LessonLayout({
             lesson={lesson}
             questions={L.questions}
             signedIn={Boolean(userId)}
+            previous={previous}
             next={next?.href ? { label: next.track ? `Start ${next.label}` : "Next step", href: next.href } : undefined}
           />
 

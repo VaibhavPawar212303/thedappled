@@ -323,6 +323,7 @@ export function LeaderboardView({
   hasAssignment: boolean;
   tool: Tool;
 }) {
+  const quiz = stage === "manual-testing"; // Manual testing also ranks by quiz attempts (5 questions per lesson)
   const st = STAGES[stage];
   // Automation boards are per tool, so their links keep it; Manual testing is shared by both tools.
   const manual = stage === "manual-testing";
@@ -422,7 +423,7 @@ export function LeaderboardView({
                           <Avatar name={r.name} i={r.rank} size="h-12 w-12 text-sm" />
                           <div className="min-w-0">
                             <p className="truncate text-lg font-extrabold">{r.name}{r.isYou ? " (you)" : ""}</p>
-                            <p className="text-[13px] text-muted-foreground">Completed all {r.total} {st.unit}</p>
+                            <p className="text-[13px] text-muted-foreground">Completed all {r.total} {st.unit}{quiz && r.attempts !== null ? ` · ${r.attempts} attempts` : ""}</p>
                           </div>
                         </div>
                         <div className={`mt-5 h-2 rounded-full ${st.bar}`} aria-hidden="true" />
@@ -448,8 +449,8 @@ export function LeaderboardView({
                   </div>
                   <p className={`text-[15px] font-medium ${st.bannerText}`}>
                     {you.completed
-                      ? `Finished in ${formatMinutes(you.minutes)} — nice work!`
-                      : `${you.done} of ${you.total} ${st.unit} done · keep going to climb the board`}
+                      ? `Finished in ${formatMinutes(you.minutes)}${quiz && you.attempts !== null ? ` with ${you.attempts} attempts` : ""} — nice work!`
+                      : `${you.done} of ${you.total} ${st.unit} done${quiz && you.attempts ? ` · ${you.attempts} attempts` : ""} · keep going to climb the board`}
                   </p>
                 </div>
                 <Button asChild className={st.bannerBtn}>
@@ -496,6 +497,7 @@ export function LeaderboardView({
                     <th scope="col" className="w-16 px-4 py-3 font-bold">#</th>
                     <th scope="col" className="px-4 py-3 font-bold">Learner</th>
                     <th scope="col" className="px-4 py-3 font-bold">Progress</th>
+                    {quiz && <th scope="col" className="px-4 py-3 font-bold">Attempts</th>}
                     <th scope="col" className="px-4 py-3 font-bold">Status</th>
                     <th scope="col" className="px-4 py-3 text-right font-bold">Time</th>
                   </tr>
@@ -518,6 +520,9 @@ export function LeaderboardView({
                           <span className="text-[13px] font-semibold text-muted-foreground">{r.done}/{r.total}</span>
                         </div>
                       </td>
+                      {quiz && (
+                        <td data-testid="board-attempts" className="px-4 py-3 text-[15px] font-bold">{r.done > 0 && r.attempts !== null ? r.attempts : "—"}</td>
+                      )}
                       <td className="px-4 py-3">
                         <span className={`rounded-full px-3 py-1 text-xs font-semibold ${r.completed ? st.pill : "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300"}`}>
                           {r.completed ? "Completed" : "In progress"}
@@ -527,7 +532,7 @@ export function LeaderboardView({
                     </tr>
                   ))}
                   {visible.length === 0 && (
-                    <tr><td colSpan={5} className="px-4 py-10 text-center text-muted-foreground">No learners here yet.</td></tr>
+                    <tr><td colSpan={quiz ? 6 : 5} className="px-4 py-10 text-center text-muted-foreground">No learners here yet.</td></tr>
                   )}
                 </tbody>
               </table>
@@ -539,7 +544,9 @@ export function LeaderboardView({
               </div>
             )}
             <p className="mt-6 text-center text-[13px] text-muted-foreground">
-              Names come from each learner’s profile. Ranked by time to finish, then by {st.unit} completed (out of {total}).
+              {quiz
+                ? `Names come from each learner’s profile. Ranked by steps completed (out of ${total}), then by fewest quiz attempts, then by time to finish. Attempts are answers submitted in the lesson quizzes; ${total * 5} is perfect.`
+                : `Names come from each learner’s profile. Ranked by time to finish, then by ${st.unit} completed (out of ${total}).`}
             </p>
           </section>
         )}

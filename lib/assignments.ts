@@ -395,27 +395,32 @@ export async function recordEvent(token: string, step: StepId, verdict: Verdict,
 // record (their start time on the leaderboard); a perfect score marks the step done. A done step is
 // never undone by a later attempt. A step passed with hints is done (own progress) but its signals
 // carry `hints`, so the leaderboards leave it out; a later clean pass does not change that.
+// The first pass also keeps the learner's answers and tries per question (shown when they revisit the
+// lesson, and used to rank the Manual testing board); later passes never replace it.
 export async function recordManualQuiz(
   userId: string,
   step: StepId,
   perfect: boolean,
   hints = 0,
-): Promise<{ status: AssignmentStatus; counted: boolean }> {
+  pass: { answers: number[]; tries: number[] | null } = { answers: [], tries: null },
+): Promise<{ status: AssignmentStatus; counted: boolean; signals: unknown }> {
   if (!MANUAL_STEP_IDS.has(step)) throw new Error(`not a manual testing step: ${step}`);
   const status = await startAssignment(userId, MANUAL_TESTING);
-  if (!perfect) return { status, counted: false };
+  if (!perfect) return { status, counted: false, signals: null };
 
   const a = await prisma.assignment.findUnique({ where: { token: status.token }, select: { id: true } });
-  if (!a) return { status, counted: false };
+  if (!a) return { status, counted: false, signals: null };
   const existing = await prisma.assignmentEvent.findUnique({ where: { assignmentId_name: { assignmentId: a.id, name: step } } });
-  const detail = { source: "quiz", score: "5/5", hints };
+  const detail = { source: "quiz", score: "5/5", hints, answers: pass.answers, tries: pass.tries, at: new Date().toISOString() };
   let counted = hints === 0;
+  let signals: unknown = detail;
   if (!existing) {
     await prisma.assignmentEvent.create({ data: { assignmentId: a.id, name: step, verified: true, signals: detail } }).catch(() => {});
   } else if (!existing.verified) {
     await prisma.assignmentEvent.update({ where: { id: existing.id }, data: { verified: true, reason: null, signals: detail, createdAt: new Date() } });
   } else {
     counted = countsOnBoard(existing); // already done: keep its original result
+    signals = existing.signals;
   }
 
   const verifiedEvents = await prisma.assignmentEvent.findMany({
@@ -426,7 +431,7 @@ export async function recordManualQuiz(
   if (verifiedEvents.length >= MANUAL_STEPS.length) {
     await prisma.assignment.update({ where: { id: a.id }, data: { completedAt: verifiedEvents[0].createdAt } });
   }
-  return { status: (await getStatusByToken(status.token)) ?? status, counted };
+  return { status: (await getStatusByToken(status.token)) ?? status, counted, signals };
 }
 
 // Whether a step event earns leaderboard credit: it must be verified, and a Manual testing quiz

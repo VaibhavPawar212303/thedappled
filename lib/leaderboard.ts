@@ -4,6 +4,7 @@ import { clerkClient } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/db";
 import { AUTOMATION_SLUGS, automationSlugsFor, countsOnBoard, MANUAL_TESTING, stepsFor, toolKeyFor, UI_AUTOMATION, type AssignmentSlug } from "@/lib/assignments";
 import { minutesBetween } from "@/lib/leaderboard-utils";
+import { attemptsOf, MANUAL_LESSONS } from "@/lib/manual-quizzes";
 import { DEFAULT_TOOL, NO_TOOL, type Tool } from "@/lib/tools";
 
 export { formatMinutes, minutesBetween } from "@/lib/leaderboard-utils";
@@ -19,6 +20,7 @@ export type BoardRow = {
   total: number;
   completed: boolean;
   minutes: number | null;
+  attempts: number | null; // Manual testing only: quiz answers submitted in the counted steps
   isYou: boolean;
 };
 
@@ -82,10 +84,15 @@ export function formatName(
   return `Learner ${code}`;
 }
 
-type Ranked = { userId: string; done: number; completed: boolean; minutes: number | null };
+type Ranked = { userId: string; done: number; completed: boolean; minutes: number | null; attempts: number | null };
+
+// Questions per Manual testing step, to turn a pass into attempts.
+const QUESTIONS = new Map<string, number>(MANUAL_LESSONS.map((l) => [l.step, l.questions.length]));
 
 // Completed learners first (fastest time, then earliest finish); then in-progress by checks done
 // (ties: whoever reached that count first); learners with no checks yet last, by start time.
+// Manual testing also ranks by quiz attempts: at the same number of steps, fewer attempts come first,
+// before time (completed) or who got there first (in progress).
 export function rankLearners(raw: Raw[], slug: string = UI_AUTOMATION): Ranked[] {
   const steps = stepsFor(slug);
   const total = steps.length;
@@ -95,10 +102,12 @@ export function rankLearners(raw: Raw[], slug: string = UI_AUTOMATION): Ranked[]
     const done = valid.length;
     const lastAt = valid.reduce((m, e) => Math.max(m, e.createdAt.getTime()), 0);
     const completed = Boolean(a.completedAt) && done >= total;
+    const attempts = slug === MANUAL_TESTING ? valid.reduce((n, e) => n + attemptsOf(e.signals, QUESTIONS.get(e.name) ?? 0), 0) : null;
     return {
       userId: a.userId,
       done,
       completed,
+      attempts,
       minutes: completed && a.completedAt ? minutesBetween(a.startedAt, a.completedAt) : null,
       finishedAt: a.completedAt?.getTime() ?? 0,
       lastAt,
@@ -107,12 +116,14 @@ export function rankLearners(raw: Raw[], slug: string = UI_AUTOMATION): Ranked[]
   });
   items.sort((a, b) => {
     if (a.completed !== b.completed) return a.completed ? -1 : 1;
-    if (a.completed && b.completed) return a.minutes! - b.minutes! || a.finishedAt - b.finishedAt;
+    const fewer = (a.attempts ?? 0) - (b.attempts ?? 0);
+    if (a.completed && b.completed) return fewer || a.minutes! - b.minutes! || a.finishedAt - b.finishedAt;
     if (a.done !== b.done) return b.done - a.done;
+    if (a.done > 0 && fewer) return fewer;
     if (a.done > 0) return a.lastAt - b.lastAt;
     return a.startedAt - b.startedAt;
   });
-  return items.map(({ userId, done, completed, minutes }) => ({ userId, done, completed, minutes }));
+  return items.map(({ userId, done, completed, minutes, attempts }) => ({ userId, done, completed, minutes, attempts }));
 }
 
 // Last good name per learner on this server instance: used if a later Clerk lookup fails.
@@ -177,7 +188,7 @@ export function learnerKey(userId: string): string {
 }
 
 type CachedBoard = {
-  rows: { key: string; name: string; done: number; total: number; completed: boolean; minutes: number | null }[];
+  rows: { key: string; name: string; done: number; total: number; completed: boolean; minutes: number | null; attempts?: number | null }[];
 };
 
 // A stage board ranks only the learners on one tool (Manual testing has a single board).
@@ -196,6 +207,7 @@ async function buildBoard(slug: AssignmentSlug, tool: Tool, strict: boolean): Pr
       done: r.done,
       completed: r.completed,
       minutes: r.minutes,
+      attempts: r.attempts,
       total: stepsFor(slug).length,
       name: names.get(r.userId) ?? formatName(null, null, r.userId),
     })),
@@ -234,6 +246,7 @@ export async function getBoard(currentUserId: string | null, slug: AssignmentSlu
       total: r.total,
       completed: r.completed,
       minutes: r.minutes,
+      attempts: r.attempts ?? null,
       isYou: myKey !== null && r.key === myKey,
     })),
     learners: rows.length,

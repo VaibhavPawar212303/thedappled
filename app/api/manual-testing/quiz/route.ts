@@ -3,7 +3,7 @@ import { revalidateTag } from "next/cache";
 import { auth } from "@clerk/nextjs/server";
 import { LEADERBOARD_TAG } from "@/lib/leaderboard";
 import { MANUAL_STEPS, recordManualQuiz } from "@/lib/assignments";
-import { gradeQuiz, manualLesson } from "@/lib/manual-quizzes";
+import { attemptsOf, cleanTries, gradeQuiz, manualLesson } from "@/lib/manual-quizzes";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +24,9 @@ export async function POST(req: NextRequest) {
   // leaderboard credit.
   const rawHints = Number(body?.hints);
   const hints = Number.isFinite(rawHints) ? Math.min(total, Math.max(0, Math.floor(rawHints))) : 0;
-  const { status, counted } = await recordManualQuiz(userId, lesson.step, passed, hints);
+  // Submit clicks per question until it was right (honesty value, like hints); null when not sent.
+  const tries = cleanTries(lesson, body?.tries);
+  const { status, counted, signals } = await recordManualQuiz(userId, lesson.step, passed, hints, { answers: passed ? lesson.questions.map((q) => q.answer) : [], tries } /* a pass means every answer was the right one */);
   // First attempt adds the learner to the boards; a pass changes their score. Either way, expire the
   // cached boards now so the change is visible on the next leaderboard load.
   revalidateTag(LEADERBOARD_TAG, { expire: 0 });
@@ -35,6 +37,8 @@ export async function POST(req: NextRequest) {
     passed,
     hints,
     counted,
+    // Attempts in the saved (first) pass: a repeat pass never changes them.
+    attempts: passed ? attemptsOf(signals, total) : null,
     stepDone: status.steps.some((s) => s.id === lesson.step && s.done),
     done: status.done,
     totalSteps: MANUAL_STEPS.length,
