@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="300" viewBox="0 0 560 300" role="img" aria-labelledby="t d">
+  <title id="t">Candy in numbered cups</title>
+  <desc id="d">Four cups numbered 1 to 4. The numbers 1, 2, 2, 4 each drop a candy into their cup. Cup 1 has 1 candy, cup 2 has 2 candies (the duplicate), cup 3 is empty (the missing number), cup 4 has 1 candy.</desc>
+  <rect width="560" height="300" fill="#F8FAFC"/>
+  <text x="24" y="30" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="700" fill="#475569">Numbers: 1, 2, 2, 4 → one candy into the matching cup</text>
+  <g font-family="Inter, Arial, sans-serif" text-anchor="middle">
+    <!-- cup 1 -->
+    <path d="M44 110 h88 l-10 110 h-68 z" fill="#DCFCE7" stroke="#10B981" stroke-width="3"/>
+    <circle cx="88" cy="196" r="11" fill="#EC4899"/>
+    <text x="88" y="252" font-size="18" font-weight="800" fill="#334155">Cup 1</text>
+    <text x="88" y="276" font-size="14" font-weight="700" fill="#047857">1 candy</text>
+    <!-- cup 2 -->
+    <path d="M174 110 h88 l-10 110 h-68 z" fill="#FEF3C7" stroke="#F59E0B" stroke-width="3"/>
+    <circle cx="206" cy="196" r="11" fill="#EC4899"/>
+    <circle cx="230" cy="196" r="11" fill="#8B5CF6"/>
+    <text x="218" y="252" font-size="18" font-weight="800" fill="#334155">Cup 2</text>
+    <text x="218" y="276" font-size="14" font-weight="800" fill="#B45309">2 → duplicate</text>
+    <!-- cup 3 -->
+    <path d="M304 110 h88 l-10 110 h-68 z" fill="#FEE2E2" stroke="#EF4444" stroke-width="3" stroke-dasharray="6 4"/>
+    <text x="348" y="180" font-size="15" font-weight="700" fill="#B91C1C">empty</text>
+    <text x="348" y="252" font-size="18" font-weight="800" fill="#334155">Cup 3</text>
+    <text x="348" y="276" font-size="14" font-weight="800" fill="#B91C1C">0 → missing</text>
+    <!-- cup 4 -->
+    <path d="M434 110 h88 l-10 110 h-68 z" fill="#DCFCE7" stroke="#10B981" stroke-width="3"/>
+    <circle cx="478" cy="196" r="11" fill="#F97316"/>
+    <text x="478" y="252" font-size="18" font-weight="800" fill="#334155">Cup 4</text>
+    <text x="478" y="276" font-size="14" font-weight="700" fill="#047857">1 candy</text>
+  </g>
+  <g font-family="Inter, Arial, sans-serif" font-size="14" font-weight="800" text-anchor="middle">
+    <circle cx="88" cy="70" r="15" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/><text x="88" y="75" fill="#1D4ED8">1</text>
+    <circle cx="206" cy="70" r="15" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/><text x="206" y="75" fill="#1D4ED8">2</text>
+    <circle cx="240" cy="70" r="15" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/><text x="240" y="75" fill="#1D4ED8">2</text>
+    <circle cx="478" cy="70" r="15" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/><text x="478" y="75" fill="#1D4ED8">4</text>
+  </g>
+  <path d="M88 88 v14 M206 88 v14 M236 88 l-6 14 M478 88 v14" stroke="#93C5FD" stroke-width="2"/>
+</svg>

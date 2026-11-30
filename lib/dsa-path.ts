@@ -10,7 +10,7 @@ type PhaseDef = { name: string; goal: string; ids: string[] };
 const PHASE_DEFS: PhaseDef[] = [
   { name: "Start here", goal: "What DSA is, what an algorithm is, and the techniques you'll use.", ids: ["dsa-intro", "dsa-algorithms", "dsa-techniques"] },
   { name: "Write it in C", goal: "Just enough C, then read code like the computer does.", ids: ["dsa-coding-basics", "dsa-tracing"] },
-  { name: "First array problems", goal: "Real interview problems, one new trick each.", ids: ["dsa-neighbours-swaps", "dsa-concatenation", "dsa-shuffle", "dsa-max-ones"] },
+  { name: "First array problems", goal: "Real interview problems, one new trick each.", ids: ["dsa-neighbours-swaps", "dsa-concatenation", "dsa-shuffle", "dsa-max-ones", "dsa-set-mismatch"] },
   { name: "Measure it", goal: "Big-O: how the work grows when the input grows.", ids: ["dsa-reading-loops", "dsa-comparing", "dsa-growth-memory"] },
   { name: "Core data structures", goal: "Build the classics yourself.", ids: ["dsa-arrays", "dsa-hashing", "dsa-linked-lists", "dsa-stacks-queues", "dsa-recursion"] },
 ];
@@ -42,6 +42,7 @@ const PROBLEM_DEFS = [
   { t: "Concatenation of Array", id: "dsa-concatenation", tech: "Traversal" },
   { t: "Shuffle the Array", id: "dsa-shuffle", tech: "Index math" },
   { t: "Max Consecutive Ones", id: "dsa-max-ones", tech: "Running count" },
+  { t: "Set Mismatch", id: "dsa-set-mismatch", tech: "Counting array" },
 ];
 export type DsaProblem = { t: string; tech: string; n: number; href: string };
 export const DSA_PROBLEMS: DsaProblem[] = PROBLEM_DEFS.flatMap((p) => {
