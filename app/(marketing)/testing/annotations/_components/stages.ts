@@ -2,10 +2,10 @@
 // Design: Penpot "26 - Testing Learning Path", pages "Stage 4 – Annotations", "Stage 7 – Advanced annotations", "Stage 6 – Advanced fixtures", "Stage 8 – Parallel runs & workers", "Stage 9 – Parameterized tests".
 import { ADVANCED_STEPS, ANNOTATION_STEPS, FIXTURE_STEPS, PARALLEL_STEPS, PARAMETERIZE_STEPS, type StepId } from "@/lib/assignments";
 
-export const ANN_EXAMPLE = `// tests/lab.spec.ts
+export const ANN_EXAMPLE = `// tests/practice-page.spec.ts
 import { test, expect } from '@playwright/test';
 
-test.describe('annotations lab', { tag: '@lab' }, () => {
+test.describe('annotations practice page', { tag: '@practice' }, () => {
   test.beforeEach(async ({ page }) => {
     await page.goto(\`/testing/annotations/lab?a=\${process.env.ASSIGNMENT_TOKEN}\`);
   });
@@ -59,11 +59,11 @@ npx playwright test --reporter=json > results.json
 export const ADV_EXAMPLE = `// tests/advanced.spec.ts
 import { test, expect } from '@playwright/test';
 
-const lab = () => \`/testing/annotations-advanced/lab?a=\${process.env.ASSIGNMENT_TOKEN}\`;
+const practicePage = () => \`/testing/annotations-advanced/lab?a=\${process.env.ASSIGNMENT_TOKEN}\`;
 
 test.describe('charts', () => {
   test.skip(({ browserName }) => browserName !== 'chromium', 'Charts need Chromium');
-  test.beforeEach(async ({ page }) => { await page.goto(lab()); });
+  test.beforeEach(async ({ page }) => { await page.goto(practicePage()); });
 
   test('revenue chart shows 6 months', async ({ page }) => {
     await expect(page.getByTestId('chart-bar')).toHaveCount(6);
@@ -73,7 +73,7 @@ test.describe('charts', () => {
 test.describe('settings', () => {
   test.beforeEach(async ({ page, isMobile }) => {
     test.fixme(isMobile, 'Settings are not on mobile yet');
-    await page.goto(lab());
+    await page.goto(practicePage());
   });
 
   test('turn on email alerts', async ({ page }) => {
@@ -85,7 +85,7 @@ test.describe('settings', () => {
 test.describe('reports', {
   annotation: { type: 'category', description: 'report' },
 }, () => {
-  test.beforeEach(async ({ page }) => { await page.goto(lab()); });
+  test.beforeEach(async ({ page }) => { await page.goto(practicePage()); });
 
   test('daily summary @fast', {
     annotation: [
@@ -164,7 +164,7 @@ import { mergeTests } from '@playwright/test';
 export const test = mergeTests(authTest, shopTest);
 export { expect } from '@playwright/test';
 
-// tests/lab.spec.ts
+// tests/practice-page.spec.ts
 import { test, expect } from './fixtures';
 
 test('sign up with the worker account', async ({ page, account }) => {
@@ -187,17 +187,17 @@ projects: [
 # run, then upload results.json
 npx playwright test --reporter=json > results.json`;
 
-export const PAR_EXAMPLE = `// tests/lab.ts — every spec opens the lab the same way
-export const lab = () => \`/testing/parallel-runs/lab?a=\${process.env.ASSIGNMENT_TOKEN}\`;
+export const PAR_EXAMPLE = `// tests/practice-page.ts — every spec opens the practice page the same way
+export const practicePage = () => \`/testing/parallel-runs/lab?a=\${process.env.ASSIGNMENT_TOKEN}\`;
 
 // tests/reports.spec.ts — four independent tests, run side by side
 import { test, expect } from '@playwright/test';
-import { lab } from './lab';
+import { practicePage } from './practice-page';
 test.describe.configure({ mode: 'parallel' });
 
 for (const name of ['daily', 'weekly', 'monthly', 'yearly']) {
   test(\`\${name} report\`, async ({ page }) => {
-    await page.goto(lab());
+    await page.goto(practicePage());
     await page.getByTestId(\`report-\${name}-generate\`).click();
     await expect(page.getByTestId(\`report-\${name}-status\`)).toHaveText('Ready');
   });
@@ -207,7 +207,7 @@ for (const name of ['daily', 'weekly', 'monthly', 'yearly']) {
 test('create an order', async ({ page }, testInfo) => {
   const id = \`order-\${testInfo.testId}\`;
   testInfo.annotations.push({ type: 'order', description: id });
-  await page.goto(lab());
+  await page.goto(practicePage());
   await page.getByTestId('order-id').fill(id);
   await page.getByTestId('order-create').click();
   await expect(page.getByTestId('order-result')).toHaveText(\`Order \${id} created\`);
@@ -217,16 +217,16 @@ test('create an order', async ({ page }, testInfo) => {
 test.describe('checkout', () => {
   test.describe.configure({ mode: 'serial' });
   test('cart is ready', async ({ page }) => {
-    await page.goto(lab());
+    await page.goto(practicePage());
     await expect(page.getByTestId('checkout-cart')).toHaveText('Ready');
   });
   test('payment goes through', async ({ page }) => {   // fails: the service is down
-    await page.goto(lab());
+    await page.goto(practicePage());
     await page.getByTestId('checkout-pay').click();
     await expect(page.getByTestId('checkout-payment')).toHaveText('Paid');
   });
   test('order is confirmed', async ({ page }) => {      // skipped after the failure
-    await page.goto(lab());
+    await page.goto(practicePage());
     await expect(page.getByTestId('checkout-confirm')).toHaveText('Confirmed');
   });
 });
@@ -244,12 +244,12 @@ maxFailures: process.env.CI ? 10 : undefined,
     steps:
       - run: npx playwright test --shard=\${{ matrix.shard }}/2`;
 
-export const PRM_EXAMPLE = `// tests/lab.ts
-export const lab = (q = '') => \`/testing/parameterize/lab?a=\${process.env.ASSIGNMENT_TOKEN}\${q}\`;
+export const PRM_EXAMPLE = `// tests/practice-page.ts
+export const practicePage = (q = '') => \`/testing/parameterize/lab?a=\${process.env.ASSIGNMENT_TOKEN}\${q}\`;
 
 // tests/greet.spec.ts — one test(), one test per name
 import { test, expect } from '@playwright/test';
-import { lab } from './lab';
+import { practicePage } from './practice-page';
 
 const people = [
   { name: 'Alice', expected: 'Hello, Alice!' },
@@ -259,7 +259,7 @@ const people = [
 
 for (const { name, expected } of people) {
   test(\`greets \${name}\`, async ({ page }) => {
-    await page.goto(lab(\`&name=\${name}\`));
+    await page.goto(practicePage(\`&name=\${name}\`));
     await expect(page.getByTestId('greeting')).toHaveText(expected);
   });
 }
@@ -267,7 +267,7 @@ for (const { name, expected } of people) {
 // a describe per value: its beforeEach runs for each name
 people.forEach(({ name, expected }) => {
   test.describe(\`greeting \${name}\`, () => {
-    test.beforeEach(async ({ page }) => { await page.goto(lab(\`&name=\${name}\`)); });
+    test.beforeEach(async ({ page }) => { await page.goto(practicePage(\`&name=\${name}\`)); });
     test('shows the heading', async ({ page }) => {
       await expect(page.getByTestId('greeting')).toHaveText(expected);
     });
@@ -281,7 +281,7 @@ export const test = base.extend<TestOptions>({
   person: ['John', { option: true }],
   page: async ({ page, person }, use, testInfo) => {
     testInfo.annotations.push({ type: 'person', description: person });
-    await page.goto(lab());
+    await page.goto(practicePage());
     await page.getByLabel('User Name').fill(person);
     await page.getByText('Enter chat room').click();
     await use(page);
@@ -300,11 +300,11 @@ import fs from 'fs';
 import path from 'path';
 import { parse } from 'csv-parse/sync';
 import { test, expect } from '@playwright/test';
-import { lab } from './lab';
+import { practicePage } from './practice-page';
 const records = parse(fs.readFileSync(path.join(__dirname, 'coupons.csv')), { columns: true, skip_empty_lines: true });
 for (const rec of records) {
   test(\`coupon \${rec.code}\`, async ({ page }) => {
-    await page.goto(lab());
+    await page.goto(practicePage());
     await page.getByTestId('coupon-code').fill(rec.code);
     await page.getByTestId('coupon-apply').click();
     await expect(page.getByTestId('coupon-result')).toHaveText(rec.expected);
@@ -357,7 +357,7 @@ export const ANN_STAGES: Record<AnnSlug, StageCopy> = {
     steps: ANNOTATION_STEPS,
     reportChecks: 6,
     how: [
-      "Open the lab link and write one test per lab panel",
+      "Open your practice page link and write one test per panel",
       "Add the annotation each panel needs",
       "Run all projects with --reporter=json and upload the file",
       "Push, add forbidOnly and a @smoke CI run, then check the repo",
@@ -365,9 +365,9 @@ export const ANN_STAGES: Record<AnnSlug, StageCopy> = {
     example: ANN_EXAMPLE,
     card: {
       title: "Annotate a real test suite",
-      blurb: "The annotations lab has a known bug, a slow export, an unfinished feature and a button WebKit can’t use. Annotate each test, upload your JSON report, and push the suite.",
+      blurb: "The annotations practice page has a known bug, a slow export, an unfinished feature and a button WebKit can’t use. Annotate each test, upload your JSON report, and push the suite.",
       points: ["Each built-in annotation proves itself in a real run", "Tags and custom annotations show up in your report", "CI runs a @smoke subset and blocks a stray test.only"],
-      checksLine: "1 lab run · 6 from your report · 3 GitHub checks",
+      checksLine: "1 practice page run · 6 from your report · 3 GitHub checks",
       minutes: "Takes about 45–60 minutes",
     },
   },
@@ -379,7 +379,7 @@ export const ANN_STAGES: Record<AnnSlug, StageCopy> = {
     steps: ADVANCED_STEPS,
     reportChecks: 5,
     how: [
-      "Open the lab link and write a describe block per lab area",
+      "Open your practice page link and write a describe block per area",
       "Skip the charts group off Chromium and fixme settings on mobile",
       "Run chromium, firefox and mobile with --reporter=json, upload the file",
       "Push, add a combined --grep run in CI, then check the repo",
@@ -395,9 +395,9 @@ export const ANN_STAGES: Record<AnnSlug, StageCopy> = {
     },
     card: {
       title: "Annotate whole groups",
-      blurb: "The advanced lab has Chromium-only charts, a settings page that doesn’t work on mobile yet and a reports list to tag. Run three projects, upload your report, and push the suite.",
+      blurb: "The advanced practice page has Chromium-only charts, a settings page that doesn’t work on mobile yet and a reports list to tag. Run three projects, upload your report, and push the suite.",
       points: ["Group skip and hook fixme prove themselves per project", "Several annotations, title tags and a hidden one in your report", "CI combines tags with OR or AND in --grep"],
-      checksLine: "1 lab run · 5 from your report · 4 GitHub checks",
+      checksLine: "1 practice page run · 5 from your report · 4 GitHub checks",
       minutes: "Takes about 45–60 minutes · finish stages 4 and 5 first",
     },
   },
@@ -409,7 +409,7 @@ export const ANN_STAGES: Record<AnnSlug, StageCopy> = {
     steps: FIXTURE_STEPS,
     reportChecks: 3,
     how: [
-      "Open the lab link and build fixtures in two files you merge",
+      "Open your practice page link and build fixtures in two files you merge",
       "A worker account, an auto log fixture and a currency option",
       "Run two projects with 2+ workers and --reporter=json, upload the file",
       "Push, then check the repo for teardown, mergeTests, an override and a global hook",
@@ -425,9 +425,9 @@ projects: [
     },
     card: {
       title: "Build a fixture layer",
-      blurb: "The fixtures lab has sign-up, a store with prices per currency and a console that logs errors. Give each worker its own account, attach logs to every test, and set the currency per project.",
+      blurb: "The fixtures practice page has sign-up, a store with prices per currency and a console that logs errors. Give each worker its own account, attach logs to every test, and set the currency per project.",
       points: ["Auto, worker and option fixtures prove themselves in your report", "Your report shows one account per worker", "Teardown, mergeTests and overrides checked on GitHub"],
-      checksLine: "1 lab run · 3 from your report · 4 GitHub checks",
+      checksLine: "1 practice page run · 3 from your report · 4 GitHub checks",
       minutes: "Takes about 60 minutes · finish stage 5 first",
     },
   },
@@ -439,7 +439,7 @@ projects: [
     steps: PARALLEL_STEPS,
     reportChecks: 5,
     how: [
-      "Open the lab link: a parallel reports file and unique order IDs",
+      "Open your practice page link: a parallel reports file and unique order IDs",
       "A serial checkout that hits the broken payment step",
       "Upload a normal run, a --max-failures=1 run and a --shard=1/2 run",
       "Push a CI shard matrix and the config, then check the repo",
@@ -460,9 +460,9 @@ npx playwright test --shard=1/2 \\
     },
     card: {
       title: "Run it fast, keep it stable",
-      blurb: "The order desk lab has orders to create, a checkout in three steps and a payment step that is broken. Run in parallel and in order, stop early, shard, and upload your reports.",
+      blurb: "The order desk practice page has orders to create, a checkout in three steps and a payment step that is broken. Run in parallel and in order, stop early, shard, and upload your reports.",
       points: ["Your reports show parallel, serial and sharded runs", "Each test's data comes from its own testId", "CI shards the suite; the config sets workers and maxFailures"],
-      checksLine: "1 lab run · 5 from your reports · 3 GitHub checks",
+      checksLine: "1 practice page run · 5 from your reports · 3 GitHub checks",
       minutes: "Takes about 60 minutes · finish stage 7 first",
     },
   },
@@ -474,7 +474,7 @@ npx playwright test --shard=1/2 \\
     steps: PARAMETERIZE_STEPS,
     reportChecks: 3,
     how: [
-      "Open the lab link: greet 3+ names from one test() in a loop",
+      "Open your practice page link: greet 3+ names from one test() in a loop",
       "Wrap each name in a describe block with its own beforeEach",
       "Add a person option, set it in two projects, run with --reporter=json and upload",
       "Load .env with dotenv, add coupon tests from a CSV file, push and check the repo",
@@ -489,9 +489,9 @@ npx playwright test --shard=1/2 \\
     },
     card: {
       title: "Test every value, not just one",
-      blurb: "The greeter lab greets any name, opens a chat room as a person and applies coupons. Loop over names, set the person per project, read coupons from a CSV file, and upload your report.",
+      blurb: "The greeter practice page greets any name, opens a chat room as a person and applies coupons. Loop over names, set the person per project, read coupons from a CSV file, and upload your report.",
       points: ["Your report shows one test() running for many values", "An option fixture gives each project its own person", ".env with dotenv and CSV-driven tests checked on GitHub"],
-      checksLine: "1 lab run · 3 from your report · 3 GitHub checks",
+      checksLine: "1 practice page run · 3 from your report · 3 GitHub checks",
       minutes: "Takes about 45–60 minutes · finish stage 6 first",
     },
   },

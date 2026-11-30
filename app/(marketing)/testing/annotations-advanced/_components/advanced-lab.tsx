@@ -54,7 +54,7 @@ export function AdvancedLab() {
   return (
     <div>
       <h1 className="text-3xl font-extrabold tracking-tight md:text-4xl">Analytics workspace</h1>
-      <p className="mt-2 text-muted-foreground">The advanced lab: each area needs a group-level annotation in your tests.</p>
+      <p className="mt-2 text-muted-foreground">A practice page for your Playwright tests. Open it from your tests with the link on your assignment page, not by hand. Here: each area needs a group-level annotation.</p>
 
       <div className="mt-8 grid gap-6 md:grid-cols-2">
         <Panel testid="panel-charts" title="Charts" tag="Chromium only → skip the group" tone="bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">

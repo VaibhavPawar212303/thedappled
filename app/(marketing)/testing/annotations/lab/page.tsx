@@ -5,7 +5,7 @@ import { AssignmentBanner } from "../../ui-automation/_components/assignment-ban
 import { AnnotationsLab } from "../_components/annotations-lab";
 
 export const metadata: Metadata = {
-  title: "Annotations lab – Playwright annotations assignment",
+  title: "Annotations practice page – Playwright annotations assignment",
   robots: { index: false, follow: false },
 };
 
@@ -22,7 +22,7 @@ export default function AnnotationsLabPage() {
           <span aria-hidden="true">/</span>
           <Link href="/testing/annotations" className="hover:text-foreground">Playwright annotations</Link>
           <span aria-hidden="true">/</span>
-          <span aria-current="page" className="font-semibold text-foreground">Lab</span>
+          <span aria-current="page" className="font-semibold text-foreground">Practice page</span>
         </nav>
         <React.Suspense fallback={null}>
           <AnnotationsLab />

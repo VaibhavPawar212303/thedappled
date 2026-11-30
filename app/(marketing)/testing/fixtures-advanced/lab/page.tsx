@@ -5,7 +5,7 @@ import { AssignmentBanner } from "../../ui-automation/_components/assignment-ban
 import { FixturesLab } from "../_components/fixtures-lab";
 
 export const metadata: Metadata = {
-  title: "Fixtures lab – advanced fixtures assignment",
+  title: "Fixtures practice page – advanced fixtures assignment",
   robots: { index: false, follow: false },
 };
 
@@ -22,7 +22,7 @@ export default function FixturesLabPage() {
           <span aria-hidden="true">/</span>
           <Link href="/testing/fixtures-advanced" className="hover:text-foreground">Advanced fixtures</Link>
           <span aria-hidden="true">/</span>
-          <span aria-current="page" className="font-semibold text-foreground">Lab</span>
+          <span aria-current="page" className="font-semibold text-foreground">Practice page</span>
         </nav>
         <React.Suspense fallback={null}>
           <FixturesLab />

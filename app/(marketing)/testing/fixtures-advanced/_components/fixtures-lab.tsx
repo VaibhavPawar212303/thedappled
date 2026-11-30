@@ -93,7 +93,7 @@ export function FixturesLab() {
   return (
     <div>
       <h1 className="text-3xl font-extrabold tracking-tight md:text-4xl">Book store</h1>
-      <p className="mt-2 text-muted-foreground">The fixtures lab: accounts per worker, prices per currency, a console to capture.</p>
+      <p className="mt-2 text-muted-foreground">A practice page for your Playwright tests. Open it from your tests with the link on your assignment page, not by hand. Here: accounts per worker, prices per currency, a console to capture.</p>
 
       <div className="mt-8 grid gap-6 md:grid-cols-2">
         <Panel testid="panel-account" title="Account" tag="Worker fixture → one account per worker" tone="bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300">

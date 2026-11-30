@@ -5,7 +5,7 @@ import { AssignmentBanner } from "../../ui-automation/_components/assignment-ban
 import { GreeterLab } from "../_components/greeter-lab";
 
 export const metadata: Metadata = {
-  title: "Greeter lab – parameterized tests assignment",
+  title: "Greeter practice page – parameterized tests assignment",
   robots: { index: false, follow: false },
 };
 
@@ -22,7 +22,7 @@ export default function ParameterizeLabPage() {
           <span aria-hidden="true">/</span>
           <Link href="/testing/parameterize" className="hover:text-foreground">Parameterized tests</Link>
           <span aria-hidden="true">/</span>
-          <span aria-current="page" className="font-semibold text-foreground">Lab</span>
+          <span aria-current="page" className="font-semibold text-foreground">Practice page</span>
         </nav>
         <React.Suspense fallback={null}>
           <GreeterLab />

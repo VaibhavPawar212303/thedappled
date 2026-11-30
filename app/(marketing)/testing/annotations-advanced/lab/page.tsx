@@ -5,7 +5,7 @@ import { AssignmentBanner } from "../../ui-automation/_components/assignment-ban
 import { AdvancedLab } from "../_components/advanced-lab";
 
 export const metadata: Metadata = {
-  title: "Advanced lab – advanced annotations assignment",
+  title: "Advanced annotations practice page – advanced annotations assignment",
   robots: { index: false, follow: false },
 };
 
@@ -22,7 +22,7 @@ export default function AdvancedLabPage() {
           <span aria-hidden="true">/</span>
           <Link href="/testing/annotations-advanced" className="hover:text-foreground">Advanced annotations</Link>
           <span aria-hidden="true">/</span>
-          <span aria-current="page" className="font-semibold text-foreground">Lab</span>
+          <span aria-current="page" className="font-semibold text-foreground">Practice page</span>
         </nav>
         <React.Suspense fallback={null}>
           <AdvancedLab />

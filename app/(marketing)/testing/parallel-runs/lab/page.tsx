@@ -5,7 +5,7 @@ import { AssignmentBanner } from "../../ui-automation/_components/assignment-ban
 import { OrderDeskLab } from "../_components/order-desk-lab";
 
 export const metadata: Metadata = {
-  title: "Order desk lab – parallel runs assignment",
+  title: "Order desk practice page – parallel runs assignment",
   robots: { index: false, follow: false },
 };
 
@@ -22,7 +22,7 @@ export default function ParallelLabPage() {
           <span aria-hidden="true">/</span>
           <Link href="/testing/parallel-runs" className="hover:text-foreground">Parallel runs &amp; workers</Link>
           <span aria-hidden="true">/</span>
-          <span aria-current="page" className="font-semibold text-foreground">Lab</span>
+          <span aria-current="page" className="font-semibold text-foreground">Practice page</span>
         </nav>
         <React.Suspense fallback={null}>
           <OrderDeskLab />

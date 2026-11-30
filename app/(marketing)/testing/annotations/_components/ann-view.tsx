@@ -170,7 +170,7 @@ export function AnnView({ slug, initial, env, rank }: { slug: AnnSlug; initial: 
               <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
                 <ToolBadge tool="playwright" label="Playwright track" />
                 <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-700 dark:bg-amber-950 dark:text-amber-300">● In progress</span>
-                <span className="text-muted-foreground">{stage.multiReport ? "Upload as many reports as you need · each one adds the checks it passes" : "Lab runs update live · report and GitHub checks run when you submit"}</span>
+                <span className="text-muted-foreground">{stage.multiReport ? "Upload as many reports as you need · each one adds the checks it passes" : "Practice page runs update live · report and GitHub checks run when you submit"}</span>
               </div>
             </div>
             {rankChip}
@@ -243,15 +243,18 @@ export function AnnView({ slug, initial, env, rank }: { slug: AnnSlug; initial: 
 
           <div className="min-w-0 space-y-6">
             <section className="min-w-0 rounded-2xl border bg-card p-6 shadow-sm sm:p-8">
-              <h2 className="text-xl font-extrabold">Your lab link</h2>
-              <p className="mt-1 text-[13px] text-muted-foreground">Add these to <code>.env</code> and your repository secrets.</p>
+              <h2 className="text-xl font-extrabold">Your practice page</h2>
+              <p data-testid="practice-explainer" className="mt-1 text-[13px] text-muted-foreground">
+                A page on this site made for this assignment, for your Playwright tests to test. Your tests open the link below; opening it by hand
+                doesn’t count. Add these values to <code>.env</code> and your repository secrets.
+              </p>
               <div className="mt-4 rounded-xl bg-slate-900 p-4 text-slate-100">
                 <pre data-testid="env-block" className="m-0 overflow-x-auto whitespace-pre text-xs leading-6">{envText}</pre>
                 <div className="mt-3"><CopyButton text={envText} testid="copy-env" /></div>
               </div>
               <div data-testid="lab-url" className="mt-4 rounded-xl border-[1.5px] border-purple-600 bg-purple-50 p-4 dark:bg-purple-950/40">
                 <div className="flex items-center justify-between gap-3">
-                  <span className="text-[11px] font-bold uppercase tracking-wide text-purple-700 dark:text-purple-300">Your lab URL</span>
+                  <span className="text-[11px] font-bold uppercase tracking-wide text-purple-700 dark:text-purple-300">Your practice page link</span>
                   <span className="flex gap-2">
                     <CopyButton text={`${env.BASE_URL}${labPath}`} testid="copy-lab-url" className="border border-purple-600 bg-white text-purple-700 hover:bg-purple-100 dark:bg-transparent dark:text-purple-300 dark:hover:bg-purple-900/40" />
                     <Link href={labPath} target="_blank" rel="noopener" data-testid="open-lab" className="inline-flex h-8 items-center gap-1 rounded-lg bg-purple-600 px-3 text-xs font-semibold text-white hover:bg-purple-700">
@@ -264,7 +267,7 @@ export function AnnView({ slug, initial, env, rank }: { slug: AnnSlug; initial: 
                 </Link>
               </div>
               <p data-testid="lab-last-run" className="mt-3 text-[13px] text-muted-foreground">
-                {labStep?.done && labStep.at ? `First automated lab run: ${ago(labStep.at, now)}` : labStep?.rejected ? "Your last lab visit didn’t count: run it with your Playwright script." : "No lab run yet."}
+                {labStep?.done && labStep.at ? `Your tests first opened it ${ago(labStep.at, now)}` : labStep?.rejected ? "Your last visit didn’t count because it was opened by hand. Open it from your Playwright tests." : "Your tests haven’t opened it yet."}
               </p>
             </section>
 
@@ -303,7 +306,7 @@ export function AnnView({ slug, initial, env, rank }: { slug: AnnSlug; initial: 
               >
                 <Upload className="h-5 w-5 text-purple-600 dark:text-purple-400" aria-hidden="true" />
                 <span className="mt-2 text-sm font-bold text-purple-700 dark:text-purple-300">{uploading ? "Checking your report…" : stage.multiReport ? "Drop a .json report here or choose a file" : "Drop results.json here or choose a file"}</span>
-                <span className="mt-1 text-xs text-muted-foreground">Checked against your lab runs from the last 2 hours. Only the results are kept, not the file.</span>
+                <span className="mt-1 text-xs text-muted-foreground">Checked against your test runs on the practice page from the last 2 hours. Only the results are kept, not the file.</span>
                 <input
                   ref={fileRef}
                   data-testid="report-file"

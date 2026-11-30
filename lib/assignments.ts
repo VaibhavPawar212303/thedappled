@@ -144,7 +144,7 @@ export const CROSS_BROWSER_STEPS: Step[] = [
 // Stage 5 (Playwright only). The lab step comes from the learner's run on the annotations lab; the next
 // six from the JSON report of that run (lib/ann-report.ts); the last three from a repo scan (lib/ann-repo-scan.ts).
 export const ANNOTATION_STEPS: Step[] = [
-  { id: "ann-lab", group: "Run the lab", label: "Your tests opened the annotations lab (automated browser)" },
+  { id: "ann-lab", group: "Open it with your tests", label: "Your Playwright tests opened the annotations practice page" },
   { id: "ann-skip", group: "From your test report", label: "Conditional skip with a reason (Copy link on WebKit)" },
   { id: "ann-fixme", group: "From your test report", label: "fixme on the unfinished dark-mode export" },
   { id: "ann-fail", group: "From your test report", label: "fail on the SAVE10 coupon bug, with the outcome “expected”" },
@@ -158,7 +158,7 @@ export const ANNOTATION_STEPS: Step[] = [
 // Stage 6 (Playwright only): the same three kinds of check as stage 5, for group-level annotations.
 // The two group checks compare projects, so learners run chromium, firefox and a mobile device.
 export const ADVANCED_STEPS: Step[] = [
-  { id: "adv-lab", group: "Run the lab", label: "Your tests opened the advanced lab (automated browser)" },
+  { id: "adv-lab", group: "Open it with your tests", label: "Your Playwright tests opened the advanced annotations practice page" },
   { id: "adv-group-skip", group: "From your test report", label: "A describe group is skipped in one project and runs in another (Charts)" },
   { id: "adv-hook-fixme", group: "From your test report", label: "A group is fixme in one project and runs in another (Settings on mobile)" },
   { id: "adv-multi", group: "From your test report", label: "A test with two or more annotations" },
@@ -173,7 +173,7 @@ export const ADVANCED_STEPS: Step[] = [
 // Stage 7 (Playwright only): advanced fixtures. The report checks compare tests, workers and projects
 // (lib/fx-report.ts); the repo checks look for teardown, mergeTests, overrides and a global worker hook.
 export const FIXTURE_STEPS: Step[] = [
-  { id: "fx-lab", group: "Run the lab", label: "Your tests opened the fixtures lab (automated browser)" },
+  { id: "fx-lab", group: "Open it with your tests", label: "Your Playwright tests opened the fixtures practice page" },
   { id: "fx-auto", group: "From your test report", label: "Every test has the same attachment, added by an auto fixture" },
   { id: "fx-worker", group: "From your test report", label: "One account per worker: same worker, same account" },
   { id: "fx-option", group: "From your test report", label: "The currency option differs between two projects" },
@@ -186,7 +186,7 @@ export const FIXTURE_STEPS: Step[] = [
 // Stage 8 (Playwright only): parallel runs and workers. Learners may upload several reports (a normal run,
 // a run stopped by maxFailures, a shard); each upload records the checks it passes (lib/par-report.ts).
 export const PARALLEL_STEPS: Step[] = [
-  { id: "par-lab", group: "Run the lab", label: "Your tests opened the order desk lab (automated browser)" },
+  { id: "par-lab", group: "Open it with your tests", label: "Your Playwright tests opened the order desk practice page" },
   { id: "par-file-parallel", group: "From your test reports", label: "Tests from one file ran at the same time in two workers" },
   { id: "par-serial", group: "From your test reports", label: "A serial group skipped its later tests after a failure" },
   { id: "par-unique-data", group: "From your test reports", label: "Each test's order ID comes from its own testId" },
@@ -200,7 +200,7 @@ export const PARALLEL_STEPS: Step[] = [
 // Stage 9 (Playwright only): parameterized tests. Report checks group tests by the source line that
 // declared them (a loop makes many tests from one line) and compare projects (lib/prm-report.ts).
 export const PARAMETERIZE_STEPS: Step[] = [
-  { id: "prm-lab", group: "Run the lab", label: "Your tests opened the greeter lab (automated browser)" },
+  { id: "prm-lab", group: "Open it with your tests", label: "Your Playwright tests opened the greeter practice page" },
   { id: "prm-loop", group: "From your test report", label: "One test() in a loop made 3+ passing tests" },
   { id: "prm-describe", group: "From your test report", label: "A describe block per value (hooks run per value)" },
   { id: "prm-option", group: "From your test report", label: "The person option differs between two projects" },

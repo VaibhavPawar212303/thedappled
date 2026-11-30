@@ -36,6 +36,10 @@ export function AnnCard({ slug, signedIn, assignment }: { slug: AnnSlug; signedI
               </li>
             ))}
           </ul>
+          <p data-testid="practice-explainer" className="mt-6 rounded-xl border border-purple-200 bg-purple-50 px-4 py-3 text-sm text-purple-900 dark:border-purple-900 dark:bg-purple-950/40 dark:text-purple-200">
+            <span className="font-bold">What is the practice page?</span> A page on this site built for this assignment. You don’t click through it yourself: your Playwright
+            tests open it with your personal link, and the checks read what those tests did.
+          </p>
         </div>
 
         <div className="rounded-2xl border bg-slate-50 p-6 dark:bg-slate-900/40">

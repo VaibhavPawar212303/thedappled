@@ -89,7 +89,7 @@ export function AnnotationsLab() {
   return (
     <div>
       <h1 className="text-3xl font-extrabold tracking-tight md:text-4xl">Reports dashboard</h1>
-      <p className="mt-2 text-muted-foreground">The annotations lab: each panel needs a different annotation in your tests.</p>
+      <p className="mt-2 text-muted-foreground">A practice page for your Playwright tests. Open it from your tests with the link on your assignment page, not by hand. Here: each panel needs a different annotation.</p>
       <AssignmentNote />
 
       <div className="mt-8 grid gap-6 md:grid-cols-2">

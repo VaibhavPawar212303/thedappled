@@ -126,7 +126,7 @@ const EXTRAS = [
 ];
 
 const HOW = [
-  ["1. Annotate the lab tests", "Write a spec for each panel of your lab and add the annotation that panel needs."],
+  ["1. Annotate the practice page tests", "Write a spec for each panel of your practice page and add the annotation that panel needs."],
   ["2. Upload your report", "Run all projects with --reporter=json and upload results.json. Each annotation is checked from the results."],
   ["3. Push and check CI", "forbidOnly, a @smoke run in CI, and a tagged describe block with a runtime annotation, checked on GitHub."],
 ];

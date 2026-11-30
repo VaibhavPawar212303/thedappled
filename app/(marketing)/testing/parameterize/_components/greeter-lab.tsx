@@ -51,14 +51,14 @@ export function GreeterLab() {
   return (
     <div>
       <h1 className="text-3xl font-extrabold tracking-tight md:text-4xl">Greeter</h1>
-      <p className="mt-2 text-muted-foreground">The parameterize lab: greet a name, enter a chat room as a person, and apply coupons.</p>
+      <p className="mt-2 text-muted-foreground">A practice page for your Playwright tests. Open it from your tests with the link on your assignment page, not by hand. Here: greet a name, enter a chat room as a person, and apply coupons.</p>
 
       <div className="mt-8 grid gap-6 md:grid-cols-2">
         <Panel testid="panel-greeting" title="Greeting" tag="Loop over names → &name=Alice" tone="bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300">
           <h3 data-testid="greeting" className="break-words text-3xl font-extrabold">
             {name ? `Hello, ${name}!` : "Hello, stranger!"}
           </h3>
-          <p className="mt-3 text-xs text-muted-foreground">Open the lab with &amp;name=… in the link. Each name gets its own greeting.</p>
+          <p className="mt-3 text-xs text-muted-foreground">Add &amp;name=… to your link. Each name gets its own greeting.</p>
         </Panel>
 
         <Panel testid="panel-chat" title="Chat room" tag="Option fixture → a person per project" tone="bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">

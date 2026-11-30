@@ -176,12 +176,12 @@ export function evaluateAnnotationsReport(report: unknown): ReportResult {
 export const REPORT_WINDOW = { beforeMs: 2 * 60 * 60 * 1000, afterMs: 10 * 60 * 1000 };
 
 export function reportMatchesLab(startTime: Date | null, lastLab: Date | null, now = new Date()): { ok: boolean; message: string } {
-  if (!lastLab) return { ok: false, message: "Run your tests against your lab link first. The report must come from a run that opened the lab." };
+  if (!lastLab) return { ok: false, message: "Run your tests against your practice page link first. The report must come from a run that opened the practice page." };
   if (!startTime) return { ok: false, message: "This file has no stats.startTime. Upload the file made by --reporter=json." };
   const t = startTime.getTime();
   if (t > now.getTime() + REPORT_WINDOW.afterMs) return { ok: false, message: "This report's start time is in the future. Check your computer's clock and run again." };
   if (t < lastLab.getTime() - REPORT_WINDOW.beforeMs || t > lastLab.getTime() + REPORT_WINDOW.afterMs) {
-    return { ok: false, message: "This report doesn't match your latest lab run. Run the whole suite again and upload the new results.json." };
+    return { ok: false, message: "This report doesn't match your latest test run on the practice page. Run the whole suite again and upload the new results.json." };
   }
   return { ok: true, message: "" };
 }

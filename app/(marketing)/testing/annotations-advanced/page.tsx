@@ -113,7 +113,7 @@ const KINDS: Kind[] = [
 ];
 
 const HOW = [
-  ["1. Annotate the advanced lab", "Write a describe block for charts, settings and reports, with the group and hook annotations each one needs."],
+  ["1. Annotate the advanced practice page", "Write a describe block for charts, settings and reports, with the group and hook annotations each one needs."],
   ["2. Run three projects", "chromium, firefox and a mobile device, with --reporter=json. Upload results.json: each group is compared across projects."],
   ["3. Push and check CI", "The callback skip, the hook fixme, a declared skip with an annotated describe, and a combined --grep, checked on GitHub."],
 ];
