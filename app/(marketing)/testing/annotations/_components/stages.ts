@@ -1,6 +1,6 @@
-// Copy for the Playwright-only stages 5-8 (annotations, fixtures, parallel runs), shared by their card and assignment view.
-// Design: Penpot "26 - Testing Learning Path", pages "Stage 4 – Annotations", "Stage 7 – Advanced annotations", "Stage 6 – Advanced fixtures", "Stage 8 – Parallel runs & workers".
-import { ADVANCED_STEPS, ANNOTATION_STEPS, FIXTURE_STEPS, PARALLEL_STEPS, type StepId } from "@/lib/assignments";
+// Copy for the Playwright-only stages (annotations, fixtures, parallel runs, parameterized tests), shared by their card and assignment view.
+// Design: Penpot "26 - Testing Learning Path", pages "Stage 4 – Annotations", "Stage 7 – Advanced annotations", "Stage 6 – Advanced fixtures", "Stage 8 – Parallel runs & workers", "Stage 9 – Parameterized tests".
+import { ADVANCED_STEPS, ANNOTATION_STEPS, FIXTURE_STEPS, PARALLEL_STEPS, PARAMETERIZE_STEPS, type StepId } from "@/lib/assignments";
 
 export const ANN_EXAMPLE = `// tests/lab.spec.ts
 import { test, expect } from '@playwright/test';
@@ -244,7 +244,95 @@ maxFailures: process.env.CI ? 10 : undefined,
     steps:
       - run: npx playwright test --shard=\${{ matrix.shard }}/2`;
 
-export type AnnSlug = "annotations" | "annotations-advanced" | "fixtures-advanced" | "parallel-runs";
+export const PRM_EXAMPLE = `// tests/lab.ts
+export const lab = (q = '') => \`/testing/parameterize/lab?a=\${process.env.ASSIGNMENT_TOKEN}\${q}\`;
+
+// tests/greet.spec.ts — one test(), one test per name
+import { test, expect } from '@playwright/test';
+import { lab } from './lab';
+
+const people = [
+  { name: 'Alice', expected: 'Hello, Alice!' },
+  { name: 'Bob', expected: 'Hello, Bob!' },
+  { name: 'Charlie', expected: 'Hello, Charlie!' },
+];
+
+for (const { name, expected } of people) {
+  test(\`greets \${name}\`, async ({ page }) => {
+    await page.goto(lab(\`&name=\${name}\`));
+    await expect(page.getByTestId('greeting')).toHaveText(expected);
+  });
+}
+
+// a describe per value: its beforeEach runs for each name
+people.forEach(({ name, expected }) => {
+  test.describe(\`greeting \${name}\`, () => {
+    test.beforeEach(async ({ page }) => { await page.goto(lab(\`&name=\${name}\`)); });
+    test('shows the heading', async ({ page }) => {
+      await expect(page.getByTestId('greeting')).toHaveText(expected);
+    });
+  });
+});
+
+// tests/fixtures.ts — an option, set per project
+import { test as base } from '@playwright/test';
+export type TestOptions = { person: string };
+export const test = base.extend<TestOptions>({
+  person: ['John', { option: true }],
+  page: async ({ page, person }, use, testInfo) => {
+    testInfo.annotations.push({ type: 'person', description: person });
+    await page.goto(lab());
+    await page.getByLabel('User Name').fill(person);
+    await page.getByText('Enter chat room').click();
+    await use(page);
+  },
+});
+
+// tests/chat.spec.ts
+import { test } from './fixtures';
+import { expect } from '@playwright/test';
+test('welcomes the person', async ({ page, person }) => {
+  await expect(page.getByTestId('chat-welcome')).toContainText(person);
+});
+
+// tests/coupons.spec.ts — one test per CSV row
+import fs from 'fs';
+import path from 'path';
+import { parse } from 'csv-parse/sync';
+import { test, expect } from '@playwright/test';
+import { lab } from './lab';
+const records = parse(fs.readFileSync(path.join(__dirname, 'coupons.csv')), { columns: true, skip_empty_lines: true });
+for (const rec of records) {
+  test(\`coupon \${rec.code}\`, async ({ page }) => {
+    await page.goto(lab());
+    await page.getByTestId('coupon-code').fill(rec.code);
+    await page.getByTestId('coupon-apply').click();
+    await expect(page.getByTestId('coupon-result')).toHaveText(rec.expected);
+  });
+}
+
+// tests/coupons.csv
+code,expected
+SAVE10,Total: $90.00
+SAVE25,Total: $75.00
+BOGUS,Invalid coupon
+
+// playwright.config.ts
+import dotenv from 'dotenv';
+import path from 'path';
+dotenv.config({ path: path.resolve(__dirname, '.env') });
+export default defineConfig<TestOptions>({
+  use: { baseURL: process.env.BASE_URL },
+  projects: [
+    { name: 'alice', use: { person: 'Alice' } },
+    { name: 'bob',   use: { person: 'Bob' } },
+  ],
+});
+
+# run both projects, then upload results.json
+npx playwright test --reporter=json > results.json`;
+
+export type AnnSlug = "annotations" | "annotations-advanced" | "fixtures-advanced" | "parallel-runs" | "parameterize";
 
 type StageCopy = {
   name: string; // breadcrumb label
@@ -376,6 +464,35 @@ npx playwright test --shard=1/2 \\
       points: ["Your reports show parallel, serial and sharded runs", "Each test's data comes from its own testId", "CI shards the suite; the config sets workers and maxFailures"],
       checksLine: "1 lab run · 5 from your reports · 3 GitHub checks",
       minutes: "Takes about 60 minutes · finish stage 7 first",
+    },
+  },
+  parameterize: {
+    name: "Parameterized tests",
+    title: "Assignment: parameterized tests",
+    completeTitle: "Parameterized tests complete!",
+    completeText: "One test now covers many values: from a list, from each project, from .env and from a CSV file.",
+    steps: PARAMETERIZE_STEPS,
+    reportChecks: 3,
+    how: [
+      "Open the lab link: greet 3+ names from one test() in a loop",
+      "Wrap each name in a describe block with its own beforeEach",
+      "Add a person option, set it in two projects, run with --reporter=json and upload",
+      "Load .env with dotenv, add coupon tests from a CSV file, push and check the repo",
+    ],
+    example: PRM_EXAMPLE,
+    projects: {
+      note: "The option check compares projects: each one must report a different person.",
+      code: `projects: [
+  { name: 'alice', use: { person: 'Alice' } },
+  { name: 'bob',   use: { person: 'Bob' } },
+],`,
+    },
+    card: {
+      title: "Test every value, not just one",
+      blurb: "The greeter lab greets any name, opens a chat room as a person and applies coupons. Loop over names, set the person per project, read coupons from a CSV file, and upload your report.",
+      points: ["Your report shows one test() running for many values", "An option fixture gives each project its own person", ".env with dotenv and CSV-driven tests checked on GitHub"],
+      checksLine: "1 lab run · 3 from your report · 3 GitHub checks",
+      minutes: "Takes about 45–60 minutes · finish stage 6 first",
     },
   },
 };

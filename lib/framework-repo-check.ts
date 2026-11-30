@@ -8,6 +8,7 @@ import { evaluateAnnotationsRepo, type AnnotationsRepoResult } from "@/lib/ann-r
 import { evaluateAdvancedRepo, type AdvancedRepoResult } from "@/lib/ann-adv-repo-scan";
 import { evaluateFixturesRepo, type FixturesRepoResult } from "@/lib/fx-repo-scan";
 import { evaluateParallelRepo, type ParallelRepoResult } from "@/lib/par-repo-scan";
+import { evaluateParameterizeRepo, type ParameterizeRepoResult } from "@/lib/prm-repo-scan";
 
 export type RepoCheckOutcome = { repo: string; branch: string; checks: RepoResult; assignment: AssignmentStatus | null };
 
@@ -137,6 +138,24 @@ export async function checkParallelRepoForAssignment(token: string, repoUrl: str
     "repo-par-shard-ci": checks["repo-par-shard-ci"].ok,
     "repo-par-modes": checks["repo-par-modes"].ok,
     "repo-par-config": checks["repo-par-config"].ok,
+  });
+  return { repo, branch, checks, assignment };
+}
+
+export type ParameterizeRepoCheckOutcome = { repo: string; branch: string; checks: ParameterizeRepoResult; assignment: AssignmentStatus | null };
+
+// Stage 9 (Playwright only): scans for an option fixture set per project, a .env loaded by dotenv, and tests from a CSV file.
+export async function checkParameterizeRepoForAssignment(token: string, repoUrl: string): Promise<ParameterizeRepoCheckOutcome> {
+  const parsed = parseRepoUrl(repoUrl);
+  if (!parsed) throw new RepoError("Enter a public GitHub repository URL, like https://github.com/you/your-repo.", 400);
+
+  const { snapshot, branch } = await loadRepo(parsed);
+  const checks = await evaluateParameterizeRepo(snapshot);
+  const repo = `${parsed.owner}/${parsed.repo}`;
+  const assignment = await recordRepoChecks(token, repo, {
+    "repo-prm-option": checks["repo-prm-option"].ok,
+    "repo-prm-env": checks["repo-prm-env"].ok,
+    "repo-prm-csv": checks["repo-prm-csv"].ok,
   });
   return { repo, branch, checks, assignment };
 }
