@@ -9,6 +9,7 @@ import { evaluateAdvancedRepo, type AdvancedRepoResult } from "@/lib/ann-adv-rep
 import { evaluateFixturesRepo, type FixturesRepoResult } from "@/lib/fx-repo-scan";
 import { evaluateParallelRepo, type ParallelRepoResult } from "@/lib/par-repo-scan";
 import { evaluateParameterizeRepo, type ParameterizeRepoResult } from "@/lib/prm-repo-scan";
+import { evaluateTimeoutsRepo, type TimeoutsRepoResult } from "@/lib/tmo-repo-scan";
 
 export type RepoCheckOutcome = { repo: string; branch: string; checks: RepoResult; assignment: AssignmentStatus | null };
 
@@ -156,6 +157,24 @@ export async function checkParameterizeRepoForAssignment(token: string, repoUrl:
     "repo-prm-option": checks["repo-prm-option"].ok,
     "repo-prm-env": checks["repo-prm-env"].ok,
     "repo-prm-csv": checks["repo-prm-csv"].ok,
+  });
+  return { repo, branch, checks, assignment };
+}
+
+export type TimeoutsRepoCheckOutcome = { repo: string; branch: string; checks: TimeoutsRepoResult; assignment: AssignmentStatus | null };
+
+// Stage 10 (Playwright only): scans the config for test, expect, action and navigation timeouts, and for a fixture with its own timeout.
+export async function checkTimeoutsRepoForAssignment(token: string, repoUrl: string): Promise<TimeoutsRepoCheckOutcome> {
+  const parsed = parseRepoUrl(repoUrl);
+  if (!parsed) throw new RepoError("Enter a public GitHub repository URL, like https://github.com/you/your-repo.", 400);
+
+  const { snapshot, branch } = await loadRepo(parsed);
+  const checks = await evaluateTimeoutsRepo(snapshot);
+  const repo = `${parsed.owner}/${parsed.repo}`;
+  const assignment = await recordRepoChecks(token, repo, {
+    "repo-tmo-config": checks["repo-tmo-config"].ok,
+    "repo-tmo-use": checks["repo-tmo-use"].ok,
+    "repo-tmo-fixture": checks["repo-tmo-fixture"].ok,
   });
   return { repo, branch, checks, assignment };
 }

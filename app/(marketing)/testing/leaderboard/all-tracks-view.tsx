@@ -32,6 +32,7 @@ const CONTINUE: Record<string, string> = {
   "fixtures-advanced": "/testing/fixtures-advanced/assignment",
   "parallel-runs": "/testing/parallel-runs/assignment",
   parameterize: "/testing/parameterize/assignment",
+  timeouts: "/testing/timeouts/assignment",
 };
 
 function initials(name: string) {

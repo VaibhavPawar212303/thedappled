@@ -1,6 +1,6 @@
-// Copy for the Playwright-only stages (annotations, fixtures, parallel runs, parameterized tests), shared by their card and assignment view.
-// Design: Penpot "26 - Testing Learning Path", pages "Stage 4 – Annotations", "Stage 7 – Advanced annotations", "Stage 6 – Advanced fixtures", "Stage 8 – Parallel runs & workers", "Stage 9 – Parameterized tests".
-import { ADVANCED_STEPS, ANNOTATION_STEPS, FIXTURE_STEPS, PARALLEL_STEPS, PARAMETERIZE_STEPS, type StepId } from "@/lib/assignments";
+// Copy for the Playwright-only stages (annotations, fixtures, parallel runs, parameterized tests, timeouts), shared by their card and assignment view.
+// Design: Penpot "26 - Testing Learning Path", pages "Stage 4 – Annotations", "Stage 7 – Advanced annotations", "Stage 6 – Advanced fixtures", "Stage 8 – Parallel runs & workers", "Stage 9 – Parameterized tests", "Stage 10 – Timeouts".
+import { ADVANCED_STEPS, ANNOTATION_STEPS, FIXTURE_STEPS, PARALLEL_STEPS, PARAMETERIZE_STEPS, TIMEOUT_STEPS, type StepId } from "@/lib/assignments";
 
 export const ANN_EXAMPLE = `// tests/practice-page.spec.ts
 import { test, expect } from '@playwright/test';
@@ -332,7 +332,53 @@ export default defineConfig<TestOptions>({
 # run both projects, then upload results.json
 npx playwright test --reporter=json > results.json`;
 
-export type AnnSlug = "annotations" | "annotations-advanced" | "fixtures-advanced" | "parallel-runs" | "parameterize";
+export const TMO_EXAMPLE = `// tests/practice-page.ts
+export const practicePage = () => \`/testing/timeouts/lab?a=\${process.env.ASSIGNMENT_TOKEN}\`;
+
+// tests/fixtures.ts — sign-in takes 3 s, so the fixture gets its own timeout
+import { test as base, type Page } from '@playwright/test';
+import { practicePage } from './practice-page';
+export const test = base.extend<{ signedIn: Page }>({
+  signedIn: [async ({ page }, use) => {
+    await page.goto(practicePage());
+    await page.getByTestId('sign-in').click();
+    await page.getByText('Signed in as tester').waitFor({ timeout: 5_000 });
+    await use(page);
+  }, { timeout: 20_000 }],
+});
+
+// tests/timeouts.spec.ts
+import { test } from './fixtures';
+import { expect } from '@playwright/test';
+
+test('builds the sales report', async ({ signedIn: page }) => {
+  await page.getByTestId('build-report').click();
+  // takes 7 s: past the 5 s expect timeout
+  await expect(page.getByTestId('report-status')).toHaveText('Report ready', { timeout: 10_000 });
+});
+
+test('exports the CSV', async ({ signedIn: page }) => {
+  test.slow(); // takes 35 s: past the 30 s test timeout
+  await page.getByTestId('export-csv').click();
+  await expect(page.getByTestId('export-status')).toHaveText('Export finished', { timeout: 45_000 });
+});
+
+// playwright.config.ts
+export default defineConfig({
+  timeout: 30_000,
+  globalTimeout: 10 * 60_000,
+  expect: { timeout: 5_000 },
+  use: {
+    baseURL: process.env.BASE_URL,
+    actionTimeout: 10_000,
+    navigationTimeout: 30_000,
+  },
+});
+
+# run, then upload results.json
+npx playwright test --reporter=json > results.json`;
+
+export type AnnSlug = "annotations" | "annotations-advanced" | "fixtures-advanced" | "parallel-runs" | "parameterize" | "timeouts";
 
 type StageCopy = {
   name: string; // breadcrumb label
@@ -493,6 +539,28 @@ npx playwright test --shard=1/2 \\
       points: ["Your report shows one test() running for many values", "An option fixture gives each project its own person", ".env with dotenv and CSV-driven tests checked on GitHub"],
       checksLine: "1 practice page run · 3 from your report · 3 GitHub checks",
       minutes: "Takes about 45–60 minutes · finish stage 6 first",
+    },
+  },
+  timeouts: {
+    name: "Timeouts",
+    title: "Assignment: timeouts",
+    completeTitle: "Timeouts complete!",
+    completeText: "Your slow steps get exactly the time they need, and a stuck run can't hold CI forever.",
+    steps: TIMEOUT_STEPS,
+    reportChecks: 3,
+    how: [
+      "Open your practice page link and build the sales report: it takes 7 s, so raise that assertion's timeout",
+      "Export the CSV: it takes 35 s, so give the test more time with test.slow() or test.setTimeout()",
+      "Add globalTimeout to the config, run with --reporter=json and upload results.json",
+      "Set timeout, expect.timeout, actionTimeout and navigationTimeout, sign in from a fixture with its own timeout, push and check the repo",
+    ],
+    example: TMO_EXAMPLE,
+    card: {
+      title: "Give slow steps the time they need",
+      blurb: "The report builder practice page builds a report in 7 seconds, exports in 35 and signs in in 3. Default timeouts fail the first two. Raise the right timeout for each, add a global timeout, and upload your report.",
+      points: ["Your report shows an assertion and a test that outlived the defaults", "A global timeout caps the whole run", "Config timeouts and a fixture timeout checked on GitHub"],
+      checksLine: "1 practice page run · 3 from your report · 3 GitHub checks",
+      minutes: "Takes about 30–45 minutes · finish stage 6 first",
     },
   },
 };

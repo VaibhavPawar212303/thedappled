@@ -12,14 +12,15 @@ export const ANNOTATIONS_ADVANCED = "annotations-advanced";
 export const FIXTURES_ADVANCED = "fixtures-advanced";
 export const PARALLEL_RUNS = "parallel-runs";
 export const PARAMETERIZE = "parameterize";
+export const TIMEOUTS = "timeouts";
 export const MANUAL_TESTING = "manual-testing";
-export type AssignmentSlug = typeof UI_AUTOMATION | typeof FRAMEWORK_SETUP | typeof PAGE_OBJECTS | typeof CROSS_BROWSER | typeof ANNOTATIONS | typeof ANNOTATIONS_ADVANCED | typeof FIXTURES_ADVANCED | typeof PARALLEL_RUNS | typeof PARAMETERIZE | typeof MANUAL_TESTING;
+export type AssignmentSlug = typeof UI_AUTOMATION | typeof FRAMEWORK_SETUP | typeof PAGE_OBJECTS | typeof CROSS_BROWSER | typeof ANNOTATIONS | typeof ANNOTATIONS_ADVANCED | typeof FIXTURES_ADVANCED | typeof PARALLEL_RUNS | typeof PARAMETERIZE | typeof TIMEOUTS | typeof MANUAL_TESTING;
 // Learning order: set up the framework, automate pages in it, then improve it step by step.
 // Playwright: 1 framework, 2 UI automation, 3 page objects, 4 annotations, 5 cross-browser,
-// 6 advanced fixtures, 7 advanced annotations, 8 parallel runs, 9 parameterized tests. Cypress: the four shared stages.
-export const AUTOMATION_SLUGS = [FRAMEWORK_SETUP, UI_AUTOMATION, PAGE_OBJECTS, ANNOTATIONS, CROSS_BROWSER, FIXTURES_ADVANCED, ANNOTATIONS_ADVANCED, PARALLEL_RUNS, PARAMETERIZE] as const;
+// 6 advanced fixtures, 7 advanced annotations, 8 parallel runs, 9 parameterized tests, 10 timeouts. Cypress: the four shared stages.
+export const AUTOMATION_SLUGS = [FRAMEWORK_SETUP, UI_AUTOMATION, PAGE_OBJECTS, ANNOTATIONS, CROSS_BROWSER, FIXTURES_ADVANCED, ANNOTATIONS_ADVANCED, PARALLEL_RUNS, PARAMETERIZE, TIMEOUTS] as const;
 // Stages that exist for one tool only (Playwright's annotations, fixtures and parallel runs).
-export const PLAYWRIGHT_ONLY_SLUGS = new Set<string>([ANNOTATIONS, ANNOTATIONS_ADVANCED, FIXTURES_ADVANCED, PARALLEL_RUNS, PARAMETERIZE]);
+export const PLAYWRIGHT_ONLY_SLUGS = new Set<string>([ANNOTATIONS, ANNOTATIONS_ADVANCED, FIXTURES_ADVANCED, PARALLEL_RUNS, PARAMETERIZE, TIMEOUTS]);
 // The automation stages a tool's learners can take, in learning order.
 export const automationSlugsFor = (tool: Tool) => AUTOMATION_SLUGS.filter((s) => tool === PLAYWRIGHT || !PLAYWRIGHT_ONLY_SLUGS.has(s));
 // A stage's number on a tool's track (1-based), e.g. stageNumber("cross-browser", "playwright") = 5.
@@ -94,6 +95,13 @@ export type StepId =
   | "repo-prm-option"
   | "repo-prm-env"
   | "repo-prm-csv"
+  | "tmo-lab"
+  | "tmo-expect"
+  | "tmo-test"
+  | "tmo-global"
+  | "repo-tmo-config"
+  | "repo-tmo-use"
+  | "repo-tmo-fixture"
   | "manual-fundamentals"
   | "manual-test-design"
   | "manual-test-cases"
@@ -209,15 +217,28 @@ export const PARAMETERIZE_STEPS: Step[] = [
   { id: "repo-prm-csv", group: "Configure it on GitHub", label: "Tests generated from a committed CSV file (csv-parse)" },
 ];
 
+// Stage 10 (Playwright only): timeouts. The report builder lab is slow on purpose (a 7 s report, a 35 s
+// export), so passing tests that waited that long prove the right timeout was raised (lib/tmo-report.ts).
+export const TIMEOUT_STEPS: Step[] = [
+  { id: "tmo-lab", group: "Open it with your tests", label: "Your Playwright tests opened the report builder practice page" },
+  { id: "tmo-expect", group: "From your test report", label: "An assertion waited past 5 s and passed (the 7 s report)" },
+  { id: "tmo-test", group: "From your test report", label: "A test ran past 30 s and passed (the 35 s export)" },
+  { id: "tmo-global", group: "From your test report", label: "The run had a global timeout" },
+  { id: "repo-tmo-config", group: "Configure it on GitHub", label: "Config sets the test timeout and the expect timeout" },
+  { id: "repo-tmo-use", group: "Configure it on GitHub", label: "Config sets actionTimeout and navigationTimeout" },
+  { id: "repo-tmo-fixture", group: "Configure it on GitHub", label: "A slow fixture with its own timeout" },
+];
+
 export const REPORT_STEPS = new Set<StepId>([
   "ann-skip", "ann-fixme", "ann-fail", "ann-slow", "ann-tags", "ann-custom",
   "adv-group-skip", "adv-hook-fixme", "adv-multi", "adv-title-tag", "adv-hidden",
   "fx-auto", "fx-worker", "fx-option",
   "par-file-parallel", "par-serial", "par-unique-data", "par-max-failures", "par-shard",
   "prm-loop", "prm-describe", "prm-option",
+  "tmo-expect", "tmo-test", "tmo-global",
 ]);
 // Stages checked from an uploaded report, and the step that records the learner's lab runs.
-export const LAB_STEP: Partial<Record<AssignmentSlug, StepId>> = { [ANNOTATIONS]: "ann-lab", [ANNOTATIONS_ADVANCED]: "adv-lab", [FIXTURES_ADVANCED]: "fx-lab", [PARALLEL_RUNS]: "par-lab", [PARAMETERIZE]: "prm-lab" };
+export const LAB_STEP: Partial<Record<AssignmentSlug, StepId>> = { [ANNOTATIONS]: "ann-lab", [ANNOTATIONS_ADVANCED]: "adv-lab", [FIXTURES_ADVANCED]: "fx-lab", [PARALLEL_RUNS]: "par-lab", [PARAMETERIZE]: "prm-lab", [TIMEOUTS]: "tmo-lab" };
 export const isLabStep = (step: string) => Object.values(LAB_STEP).includes(step as StepId);
 
 export const REPO_STEPS = new Set<StepId>([
@@ -227,6 +248,7 @@ export const REPO_STEPS = new Set<StepId>([
   "repo-fx-teardown", "repo-fx-merge", "repo-fx-override", "repo-fx-global",
   "repo-par-shard-ci", "repo-par-modes", "repo-par-config",
   "repo-prm-option", "repo-prm-env", "repo-prm-csv",
+  "repo-tmo-config", "repo-tmo-use", "repo-tmo-fixture",
 ]);
 
 // Manual testing track: one step per lesson, done when a signed-in learner scores 5/5 on its quiz
@@ -249,11 +271,12 @@ const STEPS_BY_SLUG: Record<string, Step[]> = {
   [FIXTURES_ADVANCED]: FIXTURE_STEPS,
   [PARALLEL_RUNS]: PARALLEL_STEPS,
   [PARAMETERIZE]: PARAMETERIZE_STEPS,
+  [TIMEOUTS]: TIMEOUT_STEPS,
   [MANUAL_TESTING]: MANUAL_STEPS,
 };
 export const stepsFor = (slug: string): Step[] => STEPS_BY_SLUG[slug] ?? STEPS;
 
-const STEP_IDS = new Set<string>([...STEPS, ...FRAMEWORK_STEPS, ...POM_STEPS, ...CROSS_BROWSER_STEPS, ...ANNOTATION_STEPS, ...ADVANCED_STEPS, ...FIXTURE_STEPS, ...PARALLEL_STEPS, ...PARAMETERIZE_STEPS, ...MANUAL_STEPS].map((s) => s.id));
+const STEP_IDS = new Set<string>([...STEPS, ...FRAMEWORK_STEPS, ...POM_STEPS, ...CROSS_BROWSER_STEPS, ...ANNOTATION_STEPS, ...ADVANCED_STEPS, ...FIXTURE_STEPS, ...PARALLEL_STEPS, ...PARAMETERIZE_STEPS, ...TIMEOUT_STEPS, ...MANUAL_STEPS].map((s) => s.id));
 export const isStepId = (v: unknown): v is StepId => typeof v === "string" && STEP_IDS.has(v);
 
 export type AssignmentStatus = {
@@ -473,7 +496,7 @@ export async function recordRepoChecks(
   return getStatusByToken(token);
 }
 
-// Stages 5-9: records the checks that passed in an uploaded test report (never downgrades a verified step).
+// Stages 5-10: records the checks that passed in an uploaded test report (never downgrades a verified step).
 export async function recordReportChecks(token: string, passed: Partial<Record<StepId, boolean>>, detail: Record<string, string | number>): Promise<AssignmentStatus | null> {
   const a = await prisma.assignment.findUnique({ where: { token }, select: { id: true, slug: true } });
   if (!a || !LAB_STEP[a.slug as AssignmentSlug]) return null;

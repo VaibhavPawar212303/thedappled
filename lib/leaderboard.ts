@@ -271,6 +271,7 @@ export const STAGE_LABEL: Record<AssignmentSlug, string> = {
   "fixtures-advanced": "Advanced fixtures",
   "parallel-runs": "Parallel runs",
   parameterize: "Parameterized tests",
+  timeouts: "Timeouts",
 };
 
 // The most checks a learner can verify on a tool's board: Manual testing plus that tool's automation
