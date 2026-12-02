@@ -10,6 +10,7 @@ import { evaluateFixturesRepo, type FixturesRepoResult } from "@/lib/fx-repo-sca
 import { evaluateParallelRepo, type ParallelRepoResult } from "@/lib/par-repo-scan";
 import { evaluateParameterizeRepo, type ParameterizeRepoResult } from "@/lib/prm-repo-scan";
 import { evaluateTimeoutsRepo, type TimeoutsRepoResult } from "@/lib/tmo-repo-scan";
+import { evaluateGlobalSetupRepo, type GlobalSetupRepoResult } from "@/lib/gst-repo-scan";
 
 export type RepoCheckOutcome = { repo: string; branch: string; checks: RepoResult; assignment: AssignmentStatus | null };
 
@@ -175,6 +176,24 @@ export async function checkTimeoutsRepoForAssignment(token: string, repoUrl: str
     "repo-tmo-config": checks["repo-tmo-config"].ok,
     "repo-tmo-use": checks["repo-tmo-use"].ok,
     "repo-tmo-fixture": checks["repo-tmo-fixture"].ok,
+  });
+  return { repo, branch, checks, assignment };
+}
+
+export type GlobalSetupRepoCheckOutcome = { repo: string; branch: string; checks: GlobalSetupRepoResult; assignment: AssignmentStatus | null };
+
+// Stage 11 (Playwright only): scans the config for project dependencies and a teardown project, and for a setup file that saves storageState.
+export async function checkGlobalSetupRepoForAssignment(token: string, repoUrl: string): Promise<GlobalSetupRepoCheckOutcome> {
+  const parsed = parseRepoUrl(repoUrl);
+  if (!parsed) throw new RepoError("Enter a public GitHub repository URL, like https://github.com/you/your-repo.", 400);
+
+  const { snapshot, branch } = await loadRepo(parsed);
+  const checks = await evaluateGlobalSetupRepo(snapshot);
+  const repo = `${parsed.owner}/${parsed.repo}`;
+  const assignment = await recordRepoChecks(token, repo, {
+    "repo-gst-deps": checks["repo-gst-deps"].ok,
+    "repo-gst-teardown": checks["repo-gst-teardown"].ok,
+    "repo-gst-state": checks["repo-gst-state"].ok,
   });
   return { repo, branch, checks, assignment };
 }

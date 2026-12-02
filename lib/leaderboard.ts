@@ -272,6 +272,7 @@ export const STAGE_LABEL: Record<AssignmentSlug, string> = {
   "parallel-runs": "Parallel runs",
   parameterize: "Parameterized tests",
   timeouts: "Timeouts",
+  "global-setup": "Global setup & teardown",
 };
 
 // The most checks a learner can verify on a tool's board: Manual testing plus that tool's automation

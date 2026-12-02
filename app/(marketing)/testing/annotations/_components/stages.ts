@@ -1,6 +1,6 @@
-// Copy for the Playwright-only stages (annotations, fixtures, parallel runs, parameterized tests, timeouts), shared by their card and assignment view.
-// Design: Penpot "26 - Testing Learning Path", pages "Stage 4 – Annotations", "Stage 7 – Advanced annotations", "Stage 6 – Advanced fixtures", "Stage 8 – Parallel runs & workers", "Stage 9 – Parameterized tests", "Stage 10 – Timeouts".
-import { ADVANCED_STEPS, ANNOTATION_STEPS, FIXTURE_STEPS, PARALLEL_STEPS, PARAMETERIZE_STEPS, TIMEOUT_STEPS, type StepId } from "@/lib/assignments";
+// Copy for the Playwright-only stages (annotations, fixtures, parallel runs, parameterized tests, timeouts, global setup), shared by their card and assignment view.
+// Design: Penpot "26 - Testing Learning Path", pages "Stage 4 – Annotations", "Stage 7 – Advanced annotations", "Stage 6 – Advanced fixtures", "Stage 8 – Parallel runs & workers", "Stage 9 – Parameterized tests", "Stage 10 – Timeouts", "Stage 11 – Global setup & teardown".
+import { ADVANCED_STEPS, ANNOTATION_STEPS, FIXTURE_STEPS, PARALLEL_STEPS, PARAMETERIZE_STEPS, TIMEOUT_STEPS, GLOBAL_SETUP_STEPS, type StepId } from "@/lib/assignments";
 
 export const ANN_EXAMPLE = `// tests/practice-page.spec.ts
 import { test, expect } from '@playwright/test';
@@ -378,7 +378,60 @@ export default defineConfig({
 # run, then upload results.json
 npx playwright test --reporter=json > results.json`;
 
-export type AnnSlug = "annotations" | "annotations-advanced" | "fixtures-advanced" | "parallel-runs" | "parameterize" | "timeouts";
+export const GST_EXAMPLE = `// tests/practice-page.ts
+export const practicePage = () => \`/testing/global-setup/lab?a=\${process.env.ASSIGNMENT_TOKEN}\`;
+
+// tests/global.setup.ts — signs in once, saves the session
+import { test as setup, expect } from '@playwright/test';
+import { practicePage } from './practice-page';
+const authFile = 'playwright/.auth/user.json';
+
+setup('sign in', async ({ page }) => {
+  await page.goto(practicePage());
+  await page.getByLabel('User Name').fill('tester');
+  await page.getByLabel('Password').fill('playwright');
+  await page.getByTestId('member-sign-in').click();
+  await expect(page.getByTestId('member-status')).toHaveText('Signed in as tester');
+  await page.context().storageState({ path: authFile });
+});
+
+// tests/members.spec.ts — starts signed in
+import { test, expect } from '@playwright/test';
+import { practicePage } from './practice-page';
+test('opens the account already signed in', async ({ page }) => {
+  await page.goto(practicePage());
+  await expect(page.getByTestId('session-source')).toHaveText('Restored from saved state');
+});
+
+// tests/global.teardown.ts — runs after every project that depends on setup
+import { test as teardown } from '@playwright/test';
+import { practicePage } from './practice-page';
+teardown('sign out', async ({ browser }) => {
+  const page = await browser.newPage({ storageState: 'playwright/.auth/user.json' });
+  await page.goto(practicePage());
+  await page.getByTestId('member-sign-out').click();
+});
+
+// playwright.config.ts
+export default defineConfig({
+  projects: [
+    { name: 'setup', testMatch: /global\\.setup\\.ts/, teardown: 'cleanup' },
+    { name: 'cleanup', testMatch: /global\\.teardown\\.ts/ },
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'], storageState: 'playwright/.auth/user.json' },
+      dependencies: ['setup'],
+    },
+  ],
+});
+
+# .gitignore
+playwright/.auth
+
+# run, then upload results.json
+npx playwright test --reporter=json > results.json`;
+
+export type AnnSlug = "annotations" | "annotations-advanced" | "fixtures-advanced" | "parallel-runs" | "parameterize" | "timeouts" | "global-setup";
 
 type StageCopy = {
   name: string; // breadcrumb label
@@ -561,6 +614,37 @@ npx playwright test --shard=1/2 \\
       points: ["Your report shows an assertion and a test that outlived the defaults", "A global timeout caps the whole run", "Config timeouts and a fixture timeout checked on GitHub"],
       checksLine: "1 practice page run · 3 from your report · 3 GitHub checks",
       minutes: "Takes about 30–45 minutes · finish stage 6 first",
+    },
+  },
+  "global-setup": {
+    name: "Global setup & teardown",
+    title: "Assignment: global setup & teardown",
+    completeTitle: "Global setup & teardown complete!",
+    completeText: "Your suite signs in once, every test starts signed in, and a teardown cleans up after the last one.",
+    steps: GLOBAL_SETUP_STEPS,
+    reportChecks: 2,
+    how: [
+      "Write global.setup.ts: open your practice page link, sign in (password: playwright) and save storageState",
+      "Add a setup project and make your test project depend on it, with use: { storageState }",
+      "Give the setup project a teardown project that signs out, run with --reporter=json and upload",
+      "Git-ignore playwright/.auth, push and check the repo",
+    ],
+    example: GST_EXAMPLE,
+    projects: {
+      note: "The report checks read the order your projects ran in: setup first, teardown last.",
+      code: `projects: [
+  { name: 'setup', testMatch: /global\\.setup\\.ts/, teardown: 'cleanup' },
+  { name: 'cleanup', testMatch: /global\\.teardown\\.ts/ },
+  { name: 'chromium', dependencies: ['setup'],
+    use: { storageState: 'playwright/.auth/user.json' } },
+],`,
+    },
+    card: {
+      title: "Sign in once, for every test",
+      blurb: "The members area practice page remembers who signed in. A setup project signs in once and saves storageState, your tests start signed in, and a teardown project signs out after the last one.",
+      points: ["The practice page sees your tests arrive already signed in", "Your report shows setup ran first and teardown ran last", "dependencies, teardown and storageState checked on GitHub"],
+      checksLine: "2 practice page checks · 2 from your report · 3 GitHub checks",
+      minutes: "Takes about 30–45 minutes · finish stage 5 first",
     },
   },
 };

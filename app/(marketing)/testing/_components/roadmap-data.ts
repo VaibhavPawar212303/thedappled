@@ -99,7 +99,8 @@ const STAGES: Record<string, { title: string; href: string; blurb: string | Reco
   "annotations-advanced": { title: "Advanced annotations", href: "/testing/annotations-advanced", blurb: "Group skip, fixme in hooks, several annotations, --grep OR and AND." },
   "parallel-runs": { title: "Parallel runs & workers", href: "/testing/parallel-runs", blurb: "Workers, parallel and serial modes, maxFailures and sharding." },
   parameterize: { title: "Parameterized tests", href: "/testing/parameterize", blurb: "Tests from a data list, option fixtures per project, .env values and CSV files." },
-  timeouts: { title: "Timeouts", href: "/testing/timeouts", blurb: "Test, expect, global, action, navigation and fixture timeouts, and reading the error.", isNew: true },
+  timeouts: { title: "Timeouts", href: "/testing/timeouts", blurb: "Test, expect, global, action, navigation and fixture timeouts, and reading the error." },
+  "global-setup": { title: "Global setup & teardown", href: "/testing/global-setup", blurb: "A setup project that signs in once, a teardown project, storageState and globalSetup.", isNew: true },
 };
 
 export function toolSteps(tool: Tool): Step[] {
@@ -113,8 +114,8 @@ export const TOOL_INFO: Record<Tool, { title: string; tone: Tone; blurb: string;
   playwright: {
     title: "Playwright",
     tone: "purple",
-    blurb: "Set up the framework the way teams do, automate real pages in it, then improve it step by step: page objects, annotations, cross-browser, fixtures, parallel runs, parameterized tests and timeouts.",
-    chips: ["Framework", "UI automation", "Page objects", "Annotations", "Cross-browser", "Fixtures", "Parallel", "Parameterize", "Timeouts"],
+    blurb: "Set up the framework the way teams do, automate real pages in it, then improve it step by step: page objects, annotations, cross-browser, fixtures, parallel runs, parameterized tests, timeouts and global setup.",
+    chips: ["Framework", "UI automation", "Page objects", "Annotations", "Cross-browser", "Fixtures", "Parallel", "Parameterize", "Timeouts", "Global setup"],
   },
   cypress: {
     title: "Cypress",
