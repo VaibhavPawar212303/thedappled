@@ -7,7 +7,7 @@ import { usesAppShell } from "./app-shell-paths";
 
 export function MarketingFrame({ signedIn, children }: { signedIn: boolean; children: React.ReactNode }) {
   const pathname = usePathname() ?? "/";
-  if (usesAppShell(pathname, signedIn)) return <AppShell>{children}</AppShell>;
+  if (usesAppShell(pathname, signedIn)) return <AppShell flush>{children}</AppShell>;
   return (
     <div className="h-full">
       <LandingNavbar />

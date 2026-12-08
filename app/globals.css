@@ -230,3 +230,7 @@
     --blog-light: 152 86% 94%;           /* Emerald 50 */
   }
 }
+/* Public-site chrome (site footer) is hidden inside the signed-in app shell; the sidebar replaces it. */
+.app-shell [data-marketing-only] {
+  display: none;
+}

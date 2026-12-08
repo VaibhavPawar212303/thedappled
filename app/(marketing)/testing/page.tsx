@@ -9,6 +9,8 @@ import { doneCount, loadRoadmapProgress, MANUAL_STEPS, toolSteps } from "./_comp
 import { TrackCard } from "./_components/track-card";
 import { APPIUM_LIVE } from "@/lib/appium-lessons";
 import { ManualPendingSync } from "./manual-testing/_components/manual-pending-sync";
+import { SectionHeader } from "../_components/section-header";
+import { chosenTool } from "@/lib/tool-choice";
 
 export const metadata: Metadata = {
   title: "Learn Software Testing – Testing Learning Path",
@@ -32,10 +34,25 @@ export default async function TestingPage() {
   const progress = await loadRoadmapProgress(userId);
   const automationTotal = AUTOMATION_TOOLS.reduce((n, t) => n + toolSteps(t).length, 0);
   const automationDone = AUTOMATION_TOOLS.reduce((n, t) => n + doneCount(toolSteps(t), progress), 0);
+  // Signed in: the first step not done yet on manual testing, then the learner's chosen automation tool.
+  const tool = await chosenTool(undefined);
+  const next = progress ? [...MANUAL_STEPS, ...toolSteps(tool)].find((s) => s.href && progress.get(s.progressKey)?.state !== "done") : undefined;
 
   return (
     <div className="bg-background text-foreground">
-      {/* HERO */}
+      {/* Signed in: compact header inside the app shell (Penpot file 26 → "Signed-in layout"). Signed out: the marketing hero. */}
+      {userId ? (
+        <SectionHeader title="Testing" subtitle="Manual testing first, then automate with Playwright or Cypress. Each track keeps its own progress.">
+          <Button asChild size="lg" className="bg-emerald-600 text-white hover:bg-emerald-700">
+            <Link href={next?.href ?? "#roadmap"}>
+              {next ? `Continue: ${next.title}` : "Review the roadmap"} <ArrowRight className="ml-2 h-4 w-4" />
+            </Link>
+          </Button>
+          <Button asChild size="lg" variant="outline">
+            <Link href="/testing/leaderboard">Leaderboard</Link>
+          </Button>
+        </SectionHeader>
+      ) : (
       <section className="relative overflow-hidden bg-slate-50 dark:bg-slate-900/40">
         <div className="pointer-events-none absolute -right-24 top-16 h-96 w-96 rounded-full bg-emerald-200/50 dark:bg-emerald-900/20 blur-2xl" />
         <div className="pointer-events-none absolute -left-24 bottom-0 h-96 w-96 rounded-full bg-blue-200/40 dark:bg-blue-900/20 blur-2xl" />
@@ -89,6 +106,7 @@ export default async function TestingPage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* ROADMAP: four tracks in a 2 × 2 grid. Design: Penpot "26 - Testing Learning Path", page "Roadmap – tracks", board "Testing roadmap — 4 tracks with API testing (new)". */}
       <section id="roadmap" className="mx-auto max-w-[90rem] scroll-mt-24 px-4 py-16 md:px-8 lg:py-24">
@@ -153,6 +171,9 @@ export default async function TestingPage() {
         </p>
       </section>
 
+      {/* Marketing-only blocks: hidden for signed-in learners, who see the app sidebar instead. */}
+      {!userId && (
+      <>
       {/* TOOLS */}
       <section className="bg-slate-50 py-16 dark:bg-slate-900/40">
         <div className="mx-auto max-w-4xl px-4 text-center md:px-8">
@@ -210,6 +231,8 @@ export default async function TestingPage() {
         </div>
         <div className="border-t border-slate-800 px-4 py-6 text-center text-xs text-slate-500">© 2026 Thedappled Inc. All rights reserved.</div>
       </footer>
+      </>
+      )}
       <ManualPendingSync />
     </div>
   );

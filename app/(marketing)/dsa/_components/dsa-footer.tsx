@@ -4,7 +4,7 @@ export const COMPILER_URL = "https://c-architech-compiler.vercel.app/?tab=compil
 
 export function DsaFooter() {
   return (
-    <footer className="bg-slate-900 text-slate-400">
+    <footer data-marketing-only className="bg-slate-900 text-slate-400">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 md:grid-cols-2 md:px-8">
         <div>
           <p className="text-xl font-bold text-white">Thedappled</p>

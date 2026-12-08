@@ -9,6 +9,7 @@ import { DSA_PHASES, DSA_PROBLEMS } from "@/lib/dsa-path";
 import { getDsaProgress } from "@/lib/dsa-progress";
 import { COMPILER_URL, DsaFooter } from "./_components/dsa-footer";
 import { DsaPendingSync } from "./_components/dsa-pending-sync";
+import { SectionHeader } from "../_components/section-header";
 
 export const metadata: Metadata = {
   title: "Learn Data Structures and Algorithms – DSA Learning Path",
@@ -76,7 +77,24 @@ export default async function DsaPage() {
 
   return (
     <div className="bg-background text-foreground">
-      {/* HERO */}
+      {/* Signed in: compact header inside the app shell (Penpot file 27 → "Signed-in layout"). Signed out: the marketing hero. */}
+      {userId ? (
+        <SectionHeader
+          title="DSA"
+          subtitle={<>{PHASES.length} phases from &ldquo;what is an algorithm?&rdquo; to interview problems. {doneLive} of {LIVE.length} lessons done.</>}
+        >
+          <Button asChild size="lg" className="bg-blue-600 text-white hover:bg-blue-700">
+            <Link href={primary.href} data-testid="dsa-primary-cta">
+              {primary.label} <ArrowRight className="ml-2 h-4 w-4" />
+            </Link>
+          </Button>
+          <Button asChild size="lg" variant="outline">
+            <a href={COMPILER_URL} target="_blank" rel="noopener noreferrer">
+              Open the Compiler
+            </a>
+          </Button>
+        </SectionHeader>
+      ) : (
       <section className="relative overflow-hidden bg-slate-50 dark:bg-slate-900/40">
         <div className="pointer-events-none absolute -right-24 top-10 h-96 w-96 rounded-full bg-blue-200/50 blur-2xl dark:bg-blue-900/20" />
         <div className="pointer-events-none absolute -left-24 bottom-0 h-96 w-96 rounded-full bg-purple-200/40 blur-2xl dark:bg-purple-900/20" />
@@ -170,6 +188,7 @@ export default async function DsaPage() {
           </figure>
         </div>
       </section>
+      )}
 
       {/* PATH */}
       <section id="roadmap" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-16 md:px-8 lg:py-20">
@@ -360,7 +379,8 @@ export default async function DsaPage() {
         </div>
       </section>
 
-      {/* CTA */}
+      {/* CTA: marketing only; signed-in learners have the header's Continue button. */}
+      {!userId && (
       <section className="mx-auto max-w-6xl px-4 pb-16 md:px-8">
         <div className="rounded-3xl bg-blue-700 px-6 py-14 text-center text-white">
           <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Think in algorithms. Start the DSA path.</h2>
@@ -381,6 +401,7 @@ export default async function DsaPage() {
           </div>
         </div>
       </section>
+      )}
 
       <DsaPendingSync />
       <DsaFooter />
