@@ -14,7 +14,7 @@ export const AppShell = ({ children, flush = false }: { children: React.ReactNod
             <div className="hidden md:flex h-full w-56 flex-col fixed inset-y-0 z-50">
                 <Sidebar />
             </div>
-            <main className={cn("h-full", flush ? "md:pl-56 pt-20" : "md:pl-60 pt-24")}>
+            <main className={cn("h-full", flush ? "app-shell-flush md:pl-56 pt-20" : "md:pl-60 pt-24")}>
                 {children}
             </main>
         </div>
