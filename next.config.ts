@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "cejogmlghjrjkiddqdwv.supabase.co",
       },
+      // Clerk profile pictures on the learner dashboard.
+      { protocol: "https", hostname: "img.clerk.com" },
     ],
   },
 

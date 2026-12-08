@@ -156,8 +156,11 @@ async function fetchNamesWithRetry(userIds: string[]): Promise<Record<string, st
   }
 }
 
+// Expire with LEADERBOARD_TAG when a learner renames themselves, so boards show the new name at once.
+export const LEADERBOARD_NAMES_TAG = "leaderboard-names";
+
 // Names change rarely, so successful lookups are cached for 10 minutes (separately from the board).
-const cachedNames = unstable_cache(fetchNamesWithRetry, ["leaderboard-names"], { revalidate: 600 });
+const cachedNames = unstable_cache(fetchNamesWithRetry, ["leaderboard-names"], { revalidate: 600, tags: [LEADERBOARD_NAMES_TAG] });
 
 function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
   return new Promise<T>((resolve, reject) => {
