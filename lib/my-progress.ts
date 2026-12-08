@@ -21,7 +21,8 @@ export async function getMyTracks(userId: string, tool: Tool): Promise<TrackProg
     const ids = new Set<string>(steps.map((s) => s.id));
     const a = bySlug.get(slug);
     const done = a ? a.events.filter((e) => countsOnBoard(e) && ids.has(e.name)).length : 0;
-    const state: TrackState = !a ? "not-started" : a.completedAt && done >= steps.length ? "done" : "in-progress";
+    // Opening a stage creates its assignment; it only counts as in progress once a check passes.
+    const state: TrackState = a?.completedAt && done >= steps.length ? "done" : done > 0 ? "in-progress" : "not-started";
     const label = slug === MANUAL_TESTING ? STAGE_LABEL[slug] : `${stageNumber(slug, tool)} · ${STAGE_LABEL[slug]}`;
     return { slug, label, href: `/testing/${slug}?tool=${tool}`, done, total: steps.length, state };
   });

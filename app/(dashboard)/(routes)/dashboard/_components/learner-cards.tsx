@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { MANUAL_TESTING } from "@/lib/assignments";
 import type { AllTracksRow } from "@/lib/leaderboard";
 import type { TrackProgress } from "@/lib/my-progress";
 import { TOOL_LABEL, TOOLS, type Tool } from "@/lib/tools";
@@ -21,7 +22,7 @@ export function ContinueCard({ track, tool }: { track: TrackProgress | null; too
   return (
     <section className="rounded-xl bg-slate-900 text-white overflow-hidden">
       <div className="p-7">
-        <p className="text-[11px] font-semibold tracking-wider text-slate-400">CONTINUE LEARNING · {TOOL_LABEL[tool].toUpperCase()}</p>
+        <p className="text-[11px] font-semibold tracking-wider text-slate-400">CONTINUE LEARNING{track && track.slug !== MANUAL_TESTING && ` · ${TOOL_LABEL[tool].toUpperCase()}`}</p>
         <h2 className="mt-2 text-2xl font-bold">{track ? track.label : "You've finished every stage"}</h2>
         {track && (
           <div className="mt-4 flex items-center gap-3">
@@ -56,16 +57,14 @@ export function MyTracks({ tracks, tool }: { tracks: TrackProgress[]; tool: Tool
         <h2 className="text-lg font-bold">My tracks</h2>
         <Link href={`/testing?tool=${tool}`} className="text-sm font-semibold text-blue-600 hover:underline">Open learning path →</Link>
       </div>
-      <ul className="rounded-xl border bg-white divide-y divide-slate-100">
+      <ul className="m-0 list-none p-0 rounded-xl border bg-white divide-y divide-slate-100 dark:bg-transparent dark:divide-slate-800">
         {tracks.map((t) => (
           <li key={t.slug}>
-            <Link href={t.href} className="flex items-center gap-4 px-5 py-3 hover:bg-slate-50">
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold truncate">{t.label}</p>
-                <div className="mt-2 flex items-center gap-3">
-                  <Bar value={t.done} max={t.total} className={STATE[t.state].bar} track="bg-slate-200 w-full max-w-xs" />
-                  <span className="text-xs text-slate-500 shrink-0">{t.done} / {t.total}</span>
-                </div>
+            <Link href={t.href} className="flex items-center gap-4 px-5 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800/50">
+              <p className="min-w-0 flex-1 truncate text-sm font-semibold sm:w-56 sm:flex-none">{t.label}</p>
+              <div className="hidden min-w-0 flex-1 items-center gap-3 sm:flex">
+                <Bar value={t.done} max={t.total} className={STATE[t.state].bar} track="bg-slate-200 dark:bg-slate-700 w-full max-w-xs" />
+                <span className="w-12 shrink-0 text-xs text-slate-500">{t.done} / {t.total}</span>
               </div>
               <span className={cn("rounded-full px-3 py-1 text-xs font-semibold shrink-0", STATE[t.state].badge)}>{STATE[t.state].label}</span>
             </Link>
@@ -92,7 +91,17 @@ export function ProfileCard({ name, imageUrl, firstName, lastName, me, learners,
   const pct = max ? Math.round((points / max) * 100) : 0;
   return (
     <section>
-      <h2 className="text-lg font-bold mb-3">My progress</h2>
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <h2 className="text-lg font-bold">My progress</h2>
+        <nav aria-label="Tool" className="flex rounded-full bg-slate-100 p-0.5 text-xs font-bold">
+          {TOOLS.map((t) => (
+            <Link key={t} href={`/dashboard?tool=${t}`} aria-current={t === tool ? "page" : undefined}
+              className={cn("rounded-full px-3 py-1", t === tool ? "bg-white border shadow-sm" : "text-slate-500")}>
+              {TOOL_LABEL[t]}
+            </Link>
+          ))}
+        </nav>
+      </div>
       <div className="rounded-xl border bg-white p-5">
         <div className="flex items-start gap-4">
           {imageUrl ? (
@@ -104,14 +113,6 @@ export function ProfileCard({ name, imageUrl, firstName, lastName, me, learners,
             <p className="text-xl font-bold truncate">{name}</p>
             <EditNameDialog firstName={firstName} lastName={lastName} />
           </div>
-          <nav aria-label="Tool" className="flex rounded-full bg-slate-100 p-0.5 text-xs font-bold">
-            {TOOLS.map((t) => (
-              <Link key={t} href={`/dashboard?tool=${t}`} aria-current={t === tool ? "page" : undefined}
-                className={cn("rounded-full px-3 py-1", t === tool ? "bg-white border shadow-sm" : "text-slate-500")}>
-                {TOOL_LABEL[t]}
-              </Link>
-            ))}
-          </nav>
         </div>
         <div className="mt-5 pt-4 border-t border-slate-100 grid grid-cols-2 gap-4">
           <div>
