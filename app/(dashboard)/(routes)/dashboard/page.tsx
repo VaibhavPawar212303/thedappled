@@ -1,13 +1,11 @@
 import { getDashboardCourses } from "@/actions/get-dashboard-courses";
 import { CoursesList } from "@/components/courses-list";
 import { currentUser } from "@clerk/nextjs/server";
-import { CheckCircle, Clock } from "lucide-react";
 import { redirect } from "next/navigation";
 import { formatName, getAllTracksBoard } from "@/lib/leaderboard";
 import { getMyTracks } from "@/lib/my-progress";
 import { chosenTool } from "@/lib/tool-choice";
-import { InfoCard } from "./_components/info-card";
-import { ContinueCard, LeaderboardCard, MyTracks, ProfileCard } from "./_components/learner-cards";
+import { ContinueCard, LeaderboardCard, MyCourses, MyTracks, ProfileCard } from "./_components/learner-cards";
 
 // Learner dashboard. Design: Penpot "04 - Dashboard" → board "Learner dashboard".
 // ?tool=playwright|cypress picks which path's points and leaderboard to show (as on the leaderboard page).
@@ -55,14 +53,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           <LeaderboardCard rows={leaderboard} tool={tool} />
         </div>
       </div>
-      <section className="space-y-4">
-        <h2 className="text-lg font-bold">My courses</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <InfoCard icon={Clock} label="In Progress" numberOfItems={coursesInProgress.length} />
-          <InfoCard variant="success" icon={CheckCircle} label="Completed" numberOfItems={completedCourses.length} />
-        </div>
+      <MyCourses inProgress={coursesInProgress.length} completed={completedCourses.length}>
         <CoursesList items={[...coursesInProgress, ...completedCourses]} />
-      </section>
+      </MyCourses>
     </div>
   );
 }

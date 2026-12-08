@@ -163,3 +163,39 @@ export function LeaderboardCard({ rows, tool }: { rows: AllTracksRow[]; tool: To
     </section>
   );
 }
+
+// Design: Penpot "04 - Dashboard" → "Learner dashboard" (My courses) and "Learner dashboard · My courses empty state".
+export function MyCourses({ inProgress, completed, children }: { inProgress: number; completed: number; children: React.ReactNode }) {
+  const plural = (n: number) => `${n} ${n === 1 ? "course" : "courses"}`;
+  return (
+    <section>
+      <div className="flex items-baseline justify-between mb-3">
+        <h2 className="text-lg font-bold">My courses</h2>
+        <Link href="/search" className="text-sm font-semibold text-blue-600 hover:underline">Browse courses →</Link>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="rounded-xl bg-blue-100 px-5 py-4 dark:bg-blue-950/50">
+          <p className="text-sm font-semibold text-blue-900 dark:text-blue-200">In progress</p>
+          <p className="mt-1 text-xl font-bold text-blue-700 dark:text-blue-300">{plural(inProgress)}</p>
+        </div>
+        <div className="rounded-xl bg-green-100 px-5 py-4 dark:bg-green-950/50">
+          <p className="text-sm font-semibold text-green-900 dark:text-green-200">Completed</p>
+          <p className="mt-1 text-xl font-bold text-green-700 dark:text-green-300">{plural(completed)}</p>
+        </div>
+      </div>
+      <div className="mt-4">
+        {inProgress + completed > 0 ? (
+          children
+        ) : (
+          <div className="rounded-xl border border-dashed border-slate-300 bg-white p-6 dark:bg-transparent">
+            <p className="font-bold">You haven&apos;t started a course yet</p>
+            <p className="mt-1 text-sm text-slate-500">Courses you open show up here with your progress.</p>
+            <Link href="/search" className="mt-4 inline-flex rounded-lg bg-slate-900 px-4 py-2 text-sm font-bold text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900">
+              Browse courses
+            </Link>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
