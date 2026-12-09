@@ -11,6 +11,7 @@ import { evaluateParallelRepo, type ParallelRepoResult } from "@/lib/par-repo-sc
 import { evaluateParameterizeRepo, type ParameterizeRepoResult } from "@/lib/prm-repo-scan";
 import { evaluateTimeoutsRepo, type TimeoutsRepoResult } from "@/lib/tmo-repo-scan";
 import { evaluateGlobalSetupRepo, type GlobalSetupRepoResult } from "@/lib/gst-repo-scan";
+import { evaluateAllureRepo, type AllureRepoResult } from "@/lib/alr-repo-scan";
 
 export type RepoCheckOutcome = { repo: string; branch: string; checks: RepoResult; assignment: AssignmentStatus | null };
 
@@ -194,6 +195,24 @@ export async function checkGlobalSetupRepoForAssignment(token: string, repoUrl: 
     "repo-gst-deps": checks["repo-gst-deps"].ok,
     "repo-gst-teardown": checks["repo-gst-teardown"].ok,
     "repo-gst-state": checks["repo-gst-state"].ok,
+  });
+  return { repo, branch, checks, assignment };
+}
+
+export type AllureRepoCheckOutcome = { repo: string; branch: string; checks: AllureRepoResult; assignment: AssignmentStatus | null };
+
+// Stage 12 (Playwright only): scans the config for the allure-playwright reporter, .gitignore for the generated folders, and CI for the report build.
+export async function checkAllureRepoForAssignment(token: string, repoUrl: string): Promise<AllureRepoCheckOutcome> {
+  const parsed = parseRepoUrl(repoUrl);
+  if (!parsed) throw new RepoError("Enter a public GitHub repository URL, like https://github.com/you/your-repo.", 400);
+
+  const { snapshot, branch } = await loadRepo(parsed);
+  const checks = await evaluateAllureRepo(snapshot);
+  const repo = `${parsed.owner}/${parsed.repo}`;
+  const assignment = await recordRepoChecks(token, repo, {
+    "repo-alr-reporter": checks["repo-alr-reporter"].ok,
+    "repo-alr-ignore": checks["repo-alr-ignore"].ok,
+    "repo-alr-ci": checks["repo-alr-ci"].ok,
   });
   return { repo, branch, checks, assignment };
 }

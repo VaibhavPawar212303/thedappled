@@ -1,6 +1,6 @@
-// Copy for the Playwright-only stages (annotations, fixtures, parallel runs, parameterized tests, timeouts, global setup), shared by their card and assignment view.
-// Design: Penpot "26 - Testing Learning Path", pages "Stage 4 – Annotations", "Stage 7 – Advanced annotations", "Stage 6 – Advanced fixtures", "Stage 8 – Parallel runs & workers", "Stage 9 – Parameterized tests", "Stage 10 – Timeouts", "Stage 11 – Global setup & teardown".
-import { ADVANCED_STEPS, ANNOTATION_STEPS, FIXTURE_STEPS, PARALLEL_STEPS, PARAMETERIZE_STEPS, TIMEOUT_STEPS, GLOBAL_SETUP_STEPS, type StepId } from "@/lib/assignments";
+// Copy for the Playwright-only stages (annotations, fixtures, parallel runs, parameterized tests, timeouts, global setup, Allure reports), shared by their card and assignment view.
+// Design: Penpot "26 - Testing Learning Path", pages "Stage 4 – Annotations", "Stage 7 – Advanced annotations", "Stage 6 – Advanced fixtures", "Stage 8 – Parallel runs & workers", "Stage 9 – Parameterized tests", "Stage 10 – Timeouts", "Stage 11 – Global setup & teardown", "Stage 12 – Allure reports".
+import { ADVANCED_STEPS, ANNOTATION_STEPS, FIXTURE_STEPS, PARALLEL_STEPS, PARAMETERIZE_STEPS, TIMEOUT_STEPS, GLOBAL_SETUP_STEPS, ALLURE_STEPS, type StepId } from "@/lib/assignments";
 
 export const ANN_EXAMPLE = `// tests/practice-page.spec.ts
 import { test, expect } from '@playwright/test';
@@ -431,7 +431,49 @@ playwright/.auth
 # run, then upload results.json
 npx playwright test --reporter=json > results.json`;
 
-export type AnnSlug = "annotations" | "annotations-advanced" | "fixtures-advanced" | "parallel-runs" | "parameterize" | "timeouts" | "global-setup";
+export const ALR_EXAMPLE = `// npm i -D allure-playwright allure-commandline
+// tests/checkout.spec.ts
+import { test, expect } from '@playwright/test';
+import * as allure from 'allure-js-commons';
+
+test('a coupon takes 10% off the Team plan', async ({ page }) => {
+  await allure.epic('Shop');
+  await allure.feature('Checkout');
+  await allure.story('Apply a coupon');
+  await allure.severity('critical');
+  await allure.owner('qa-team');
+
+  await page.goto(\`/testing/allure-reports/lab?a=\${process.env.ASSIGNMENT_TOKEN}\`);
+
+  await allure.step('Choose the Team plan', async () => {
+    await page.getByTestId('plan-team').click();
+  });
+  await allure.step('Place the order', async () => {
+    await allure.step('Apply SAVE10', async () => {
+      await page.getByLabel('Coupon').fill('SAVE10');
+      await page.getByTestId('apply-coupon').click();
+    });
+    await allure.step('Pay', async () => {
+      await page.getByTestId('place-order').click();
+    });
+  });
+
+  await expect(page.getByTestId('receipt-total')).toHaveText('$36.00');
+  await allure.attachment('receipt', await page.getByTestId('receipt').screenshot(), 'image/png');
+});
+
+// playwright.config.ts
+reporter: [['list'], ['allure-playwright']],
+
+# .gitignore
+allure-results
+allure-report
+
+# run with both reporters, then upload results.json
+npx playwright test --reporter=json,allure-playwright > results.json
+npx allure generate allure-results -o allure-report --clean`;
+
+export type AnnSlug = "annotations" | "annotations-advanced" | "fixtures-advanced" | "parallel-runs" | "parameterize" | "timeouts" | "global-setup" | "allure-reports";
 
 type StageCopy = {
   name: string; // breadcrumb label
@@ -645,6 +687,34 @@ npx playwright test --shard=1/2 \\
       points: ["The practice page sees your tests arrive already signed in", "Your report shows setup ran first and teardown ran last", "dependencies, teardown and storageState checked on GitHub"],
       checksLine: "2 practice page checks · 2 from your report · 3 GitHub checks",
       minutes: "Takes about 30–45 minutes · finish stage 5 first",
+    },
+  },
+  "allure-reports": {
+    name: "Allure reports",
+    title: "Assignment: Allure reports",
+    completeTitle: "Allure reports complete!",
+    completeText: "Your report reads like a story: features, severity, owners, steps and a screenshot, built in CI on every push.",
+    steps: ALLURE_STEPS,
+    reportChecks: 4,
+    how: [
+      "Install allure-playwright and allure-commandline, and add the reporter to your config",
+      "Open your practice page link and label a checkout test: epic, feature, story, severity and owner",
+      "Group it into allure.step blocks, one inside another, and attach a screenshot of the receipt",
+      "Run with --reporter=json,allure-playwright and upload results.json, then push a CI job that builds the report",
+    ],
+    example: ALR_EXAMPLE,
+    projects: {
+      title: "Run it",
+      note: "Use both reporters: JSON for the upload here, allure-playwright for your Allure report. The Allure labels travel inside the JSON report.",
+      code: `npx playwright test --reporter=json,allure-playwright > results.json
+npx allure generate allure-results -o allure-report --clean`,
+    },
+    card: {
+      title: "Make your report tell the story",
+      blurb: "The checkout desk practice page has a plan, a coupon and a receipt. Label your tests by feature and severity, group them into readable steps, attach the receipt, and build the Allure report in CI.",
+      points: ["Your report shows epic, feature, story, severity and owner", "Nested steps and a screenshot of the receipt", "Reporter, .gitignore and the CI build checked on GitHub"],
+      checksLine: "1 practice page check · 4 from your report · 3 GitHub checks",
+      minutes: "Takes about 30–45 minutes · finish stage 4 first",
     },
   },
 };

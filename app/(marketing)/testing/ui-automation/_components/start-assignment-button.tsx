@@ -14,7 +14,7 @@ export function StartAssignmentButton({
   className = "bg-emerald-600 hover:bg-emerald-700",
 }: {
   label?: string;
-  slug?: "ui-automation" | "framework-setup" | "page-objects" | "cross-browser" | "annotations" | "annotations-advanced" | "fixtures-advanced" | "parallel-runs" | "parameterize" | "timeouts" | "global-setup";
+  slug?: "ui-automation" | "framework-setup" | "page-objects" | "cross-browser" | "annotations" | "annotations-advanced" | "fixtures-advanced" | "parallel-runs" | "parameterize" | "timeouts" | "global-setup" | "allure-reports";
   tool?: Tool;
   className?: string;
 }) {

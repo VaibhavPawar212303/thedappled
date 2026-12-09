@@ -34,6 +34,7 @@ const CONTINUE: Record<string, string> = {
   parameterize: "/testing/parameterize/assignment",
   timeouts: "/testing/timeouts/assignment",
   "global-setup": "/testing/global-setup/assignment",
+  "allure-reports": "/testing/allure-reports/assignment",
 };
 
 function initials(name: string) {

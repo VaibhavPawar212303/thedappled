@@ -276,6 +276,7 @@ export const STAGE_LABEL: Record<AssignmentSlug, string> = {
   parameterize: "Parameterized tests",
   timeouts: "Timeouts",
   "global-setup": "Global setup & teardown",
+  "allure-reports": "Allure reports",
 };
 
 // The most checks a learner can verify on a tool's board: Manual testing plus that tool's automation
